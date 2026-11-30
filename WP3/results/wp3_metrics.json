@@ -1,0 +1,991 @@
+{
+  "features": {
+    "main_categorical": [
+      "permanent_facility_id",
+      "type_of_admission",
+      "emergency_department_indicator",
+      "payment_typology_1",
+      "age_group",
+      "gender",
+      "zip_code_3_digits",
+      "apr_mdc_code",
+      "apr_medical_surgical",
+      "apr_drg_code",
+      "apr_severity_of_illness_code"
+    ],
+    "main_numeric": [
+      "is_missing_zip",
+      "p75_used"
+    ],
+    "main_count": 13,
+    "admin_only_count": 8
+  },
+  "splits": {
+    "ruler_2017_ny_cells": 1020,
+    "y2018": {
+      "all_stays": 111559,
+      "all_prolonged": 21553,
+      "all_prolonged_rate": 0.19319821798330927,
+      "all_excess_days": 134771.0,
+      "all_excess_per_100": 120.80692727614984,
+      "kpi_stays": 106605,
+      "kpi_prolonged": 20753,
+      "kpi_prolonged_rate": 0.19467191970357864,
+      "kpi_excess_days": 124728.0,
+      "kpi_excess_per_100": 117.00014070634586,
+      "non_kpi_stays": 4954,
+      "non_kpi_share": 0.044406995401536364
+    },
+    "y2019": {
+      "all_stays": 112135,
+      "all_prolonged": 20385,
+      "all_prolonged_rate": 0.1817898069291479,
+      "all_excess_days": 134205.0,
+      "all_excess_per_100": 119.68163374503946,
+      "kpi_stays": 107157,
+      "kpi_prolonged": 19600,
+      "kpi_prolonged_rate": 0.18290918932034306,
+      "kpi_excess_days": 124565.0,
+      "kpi_excess_per_100": 116.24532228412517,
+      "non_kpi_stays": 4978,
+      "non_kpi_share": 0.04439291924911937
+    },
+    "y2023": {
+      "all_stays": 99880,
+      "all_prolonged": 24287,
+      "all_prolonged_rate": 0.24316179415298358,
+      "all_excess_days": 200892.0,
+      "all_excess_per_100": 201.13336003203847,
+      "kpi_stays": 94132,
+      "kpi_prolonged": 22944,
+      "kpi_prolonged_rate": 0.24374282921854418,
+      "kpi_excess_days": 181460.0,
+      "kpi_excess_per_100": 192.77185229252538,
+      "non_kpi_stays": 5748,
+      "non_kpi_share": 0.057549058870644765
+    }
+  },
+  "data_understanding": {
+    "train_2018_all": {
+      "n": 111559,
+      "share_70plus": 0.4397941896216352,
+      "share_50_to_69": 0.38018447637572944,
+      "share_unplanned": 0.8147168762717486,
+      "share_ed_arrival": 0.7385060819835244,
+      "share_medicare": 0.6310562124077842,
+      "share_medicaid": 0.14828924604917576,
+      "share_70plus_on_medicare": 0.9620284124492999,
+      "share_under50_on_medicaid": 0.4456505502166011,
+      "share_rochester_hub": 0.7361665127869558,
+      "share_missing_zip": 0.008919047320252064,
+      "missing_zip_count": 995,
+      "prolonged_rate_70plus": 0.2178219839797811,
+      "prolonged_rate_under50": 0.1616292386595628,
+      "prolonged_rate_unplanned": 0.20631759618875772,
+      "prolonged_rate_elective": 0.1354398528984806,
+      "prolonged_rate_medicare_medicaid": 0.20672164521583106,
+      "prolonged_rate_commercial": 0.14543386415339615,
+      "prolonged_rate_hub": 0.21372038087816284,
+      "prolonged_rate_community": 0.1359358543131859
+    },
+    "test_2023_kpi": {
+      "n": 94132,
+      "share_70plus": 0.46709939234266773,
+      "share_50_to_69": 0.35411974673862234,
+      "share_unplanned": 0.8607593591977224,
+      "share_ed_arrival": 0.8037861726086771,
+      "share_medicare": 0.6350019122083882,
+      "share_medicaid": 0.16427994730803552,
+      "share_70plus_on_medicare": 0.9228547385658077,
+      "share_under50_on_medicaid": 0.5002079743300255,
+      "share_rochester_hub": 0.7622700038244168,
+      "share_missing_zip": 0.010835847533251178,
+      "missing_zip_count": 1020,
+      "prolonged_rate_70plus": 0.2739202620027747,
+      "prolonged_rate_under50": 0.185275417434191,
+      "prolonged_rate_unplanned": 0.25831533477321816,
+      "prolonged_rate_elective": 0.1536229670917004,
+      "prolonged_rate_medicare_medicaid": 0.2566123501422154,
+      "prolonged_rate_commercial": 0.1924949719487668,
+      "prolonged_rate_hub": 0.26302366418596873,
+      "prolonged_rate_community": 0.18191974260434354
+    }
+  },
+  "econ": {
+    "n_stays": 94132,
+    "n_prolonged": 22944,
+    "total_excess_days": 181460.0,
+    "baseline_kpi_per_100": 192.77185229252538,
+    "wp1_year1_target_kpi_per_100": 176.92814345812263,
+    "alos": 6.687067097267667,
+    "avg_cost_stay": 18777.04586399949,
+    "full_cost_prolonged_day": 2343.813269145377,
+    "cash_per_day": 375.0101230632603,
+    "cap_per_refilled_day": 2358.690035008666,
+    "cost_per_flag": 200.0,
+    "scenarios": {
+      "Cash-Only (0% refill)": {
+        "days_saved": 1.0,
+        "refill": 0.0,
+        "gross_value_per_tp": 375.0101230632603,
+        "fp_cost": 200.0,
+        "fn_missed_gross": 375.0101230632603,
+        "fn_missed_net": 175.01012306326032,
+        "fn_to_fp_ratio": 1.8750506153163016,
+        "break_even_prob": 0.5333189364764483
+      },
+      "Conservative (0.5d, 25%)": {
+        "days_saved": 0.5,
+        "refill": 0.25,
+        "gross_value_per_tp": 482.34131590771347,
+        "fp_cost": 200.0,
+        "fn_missed_gross": 482.34131590771347,
+        "fn_missed_net": 282.34131590771347,
+        "fn_to_fp_ratio": 2.4117065795385675,
+        "break_even_prob": 0.4146441397490943
+      },
+      "Base (1.0d, 50%)": {
+        "days_saved": 1.0,
+        "refill": 0.5,
+        "gross_value_per_tp": 1554.3551405675935,
+        "fp_cost": 200.0,
+        "fn_missed_gross": 1554.3551405675935,
+        "fn_missed_net": 1354.3551405675935,
+        "fn_to_fp_ratio": 7.771775702837967,
+        "break_even_prob": 0.12867072317010342
+      },
+      "Optimistic (1.5d, 75%)": {
+        "days_saved": 1.5,
+        "refill": 0.75,
+        "gross_value_per_tp": 3216.0414739796397,
+        "fp_cost": 200.0,
+        "fn_missed_gross": 3216.0414739796397,
+        "fn_missed_net": 3016.0414739796397,
+        "fn_to_fp_ratio": 16.080207369898197,
+        "break_even_prob": 0.06218825273808212
+      }
+    }
+  },
+  "wp1_h1_benchmark": {
+    "tp": 14914,
+    "recall": 0.65,
+    "precision": 0.5281161473087819,
+    "post_kpi_base": 176.92814345812263,
+    "net": {
+      "Cash-Only (0% refill)": -55099.024634535424,
+      "Conservative (0.5d, 25%)": 1545638.385447639,
+      "Base (1.0d, 50%)": 17533652.56642509,
+      "Optimistic (1.5d, 75%)": 42316042.54293235
+    }
+  },
+  "random_30_benchmark": {
+    "tp": 6883,
+    "recall": 0.3,
+    "precision": 0.24374282921854418,
+    "excess_capture": 0.3,
+    "post_kpi_base": 185.45977988356776,
+    "net": {
+      "Cash-Only (0% refill)": -3066805.322955579,
+      "Conservative (0.5d, 25%)": -2328044.7226072084,
+      "Base (1.0d, 50%)": 5050626.432526747,
+      "Optimistic (1.5d, 75%)": 16488013.465401862
+    }
+  },
+  "models": {
+    "Simple Clinical Heuristic (from WP1 EDA)": {
+      "val": {
+        "n": 107157,
+        "n_flagged": 32147,
+        "n_prolonged": 19600,
+        "total_excess_days": 124565.0,
+        "auc": 0.5925487647347163,
+        "recall_at_30": 0.3874489795918367,
+        "precision_at_30": 0.23622733069959873,
+        "excess_capture_at_30": 0.4330670734154859,
+        "excess_per_100_flagged": 167.80726039754876,
+        "excess_per_100_unflagged": 94.14744700706572,
+        "post_acute_rate_flagged": 0.6107257286838585,
+        "post_acute_rate_unflagged": 0.4362618317557659,
+        "tp": 7594,
+        "fp": 24553,
+        "fn": 12006,
+        "tn": 63004
+      },
+      "test": {
+        "n": 94132,
+        "n_flagged": 28240,
+        "n_prolonged": 22944,
+        "total_excess_days": 181460.0,
+        "auc": 0.5993466293902551,
+        "recall_at_30": 0.39160564853556484,
+        "precision_at_30": 0.3181657223796034,
+        "excess_capture_at_30": 0.41088945222087514,
+        "excess_per_100_flagged": 264.0226628895184,
+        "excess_per_100_unflagged": 162.23517270685363,
+        "post_acute_rate_flagged": 0.5815509915014164,
+        "post_acute_rate_unflagged": 0.3386754082437929,
+        "tp": 8985,
+        "fp": 19255,
+        "fn": 13959,
+        "tn": 51933
+      },
+      "train_sec": 0.01,
+      "test_post_kpi_base": 183.22674542132324,
+      "test_kpi_delta_base": -9.545106871202137,
+      "test_net_Cash-Only (0% refill)": -2278534.044276606,
+      "test_post_kpi_Cash-Only (0% refill)": 183.22674542132324,
+      "test_net_Conservative (0.5d, 25%)": -1314163.2765691942,
+      "test_post_kpi_Conservative (0.5d, 25%)": 187.99929885692433,
+      "test_net_Base (1.0d, 50%)": 8317880.937999828,
+      "test_post_kpi_Base (1.0d, 50%)": 183.22674542132324,
+      "test_net_Optimistic (1.5d, 75%)": 23248132.643707063,
+      "test_post_kpi_Optimistic (1.5d, 75%)": 178.4541919857222
+    },
+    "Logistic Regression": {
+      "val": {
+        "n": 107157,
+        "n_flagged": 32147,
+        "n_prolonged": 19600,
+        "total_excess_days": 124565.0,
+        "auc": 0.649119071238258,
+        "recall_at_30": 0.460765306122449,
+        "precision_at_30": 0.2809282359162597,
+        "excess_capture_at_30": 0.5735961144783848,
+        "excess_per_100_flagged": 222.2602420132516,
+        "excess_per_100_unflagged": 70.81055859218772,
+        "post_acute_rate_flagged": 0.6297010607521697,
+        "post_acute_rate_unflagged": 0.42812958272230367,
+        "tp": 9031,
+        "fp": 23116,
+        "fn": 10569,
+        "tn": 64441
+      },
+      "test": {
+        "n": 94132,
+        "n_flagged": 28240,
+        "n_prolonged": 22944,
+        "total_excess_days": 181460.0,
+        "auc": 0.6307556804158105,
+        "recall_at_30": 0.4236837517433752,
+        "precision_at_30": 0.34422804532577905,
+        "excess_capture_at_30": 0.5352364157390058,
+        "excess_per_100_flagged": 343.92351274787535,
+        "excess_per_100_unflagged": 127.9912584228738,
+        "post_acute_rate_flagged": 0.560800283286119,
+        "post_acute_rate_unflagged": 0.3475687488617738,
+        "tp": 9721,
+        "fp": 18519,
+        "fn": 13223,
+        "tn": 52669
+      },
+      "train_sec": 0.9225612499867566,
+      "test_post_kpi_base": 182.44486465813964,
+      "test_kpi_delta_base": -10.326987634385745,
+      "test_net_Cash-Only (0% refill)": -2002526.5937020462,
+      "test_post_kpi_Cash-Only (0% refill)": 182.44486465813964,
+      "test_net_Conservative (0.5d, 25%)": -959160.0680611171,
+      "test_post_kpi_Conservative (0.5d, 25%)": 187.60835847533252,
+      "test_net_Base (1.0d, 50%)": 9461886.321457576,
+      "test_post_kpi_Base (1.0d, 50%)": 182.44486465813964,
+      "test_net_Optimistic (1.5d, 75%)": 25615139.16855608,
+      "test_post_kpi_Optimistic (1.5d, 75%)": 177.28137084094675
+    },
+    "Random Forest": {
+      "val": {
+        "n": 107157,
+        "n_flagged": 32147,
+        "n_prolonged": 19600,
+        "total_excess_days": 124565.0,
+        "auc": 0.6606776780746676,
+        "recall_at_30": 0.4664795918367347,
+        "precision_at_30": 0.2844122313124086,
+        "excess_capture_at_30": 0.6171075342190824,
+        "excess_per_100_flagged": 239.1202911624724,
+        "excess_per_100_unflagged": 63.58485535261965,
+        "post_acute_rate_flagged": 0.6485830715152269,
+        "post_acute_rate_unflagged": 0.42003732835621915,
+        "tp": 9143,
+        "fp": 23004,
+        "fn": 10457,
+        "tn": 64553
+      },
+      "test": {
+        "n": 94132,
+        "n_flagged": 28240,
+        "n_prolonged": 22944,
+        "total_excess_days": 181460.0,
+        "auc": 0.6361190527440492,
+        "recall_at_30": 0.4297855648535565,
+        "precision_at_30": 0.34918555240793203,
+        "excess_capture_at_30": 0.5637440758293839,
+        "excess_per_100_flagged": 362.2415014164306,
+        "excess_per_100_unflagged": 120.14053299338312,
+        "post_acute_rate_flagged": 0.5802762039660057,
+        "post_acute_rate_unflagged": 0.33922175681418076,
+        "tp": 9861,
+        "fp": 18379,
+        "fn": 13083,
+        "tn": 52809
+      },
+      "train_sec": 5.135851875005756,
+      "test_post_kpi_base": 182.2961373390558,
+      "test_kpi_delta_base": -10.475714953469577,
+      "test_net_Cash-Only (0% refill)": -1950025.17647319,
+      "test_post_kpi_Cash-Only (0% refill)": 182.2961373390558,
+      "test_net_Conservative (0.5d, 25%)": -891632.2838340374,
+      "test_post_kpi_Conservative (0.5d, 25%)": 187.53399481579058,
+      "test_net_Base (1.0d, 50%)": 9679496.04113704,
+      "test_post_kpi_Base (1.0d, 50%)": 182.2961373390558,
+      "test_net_Optimistic (1.5d, 75%)": 26065384.97491323,
+      "test_post_kpi_Optimistic (1.5d, 75%)": 177.058279862321
+    },
+    "HistGradientBoosting": {
+      "val": {
+        "n": 107157,
+        "n_flagged": 32147,
+        "n_prolonged": 19600,
+        "total_excess_days": 124565.0,
+        "auc": 0.6798214169172129,
+        "recall_at_30": 0.48903061224489797,
+        "precision_at_30": 0.2981615702864964,
+        "excess_capture_at_30": 0.5938345442138643,
+        "excess_per_100_flagged": 230.10234236476185,
+        "excess_per_100_unflagged": 67.44967337688308,
+        "post_acute_rate_flagged": 0.5985317447973373,
+        "post_acute_rate_unflagged": 0.4414878016264498,
+        "tp": 9585,
+        "fp": 22562,
+        "fn": 10015,
+        "tn": 64995
+      },
+      "test": {
+        "n": 94132,
+        "n_flagged": 28240,
+        "n_prolonged": 22944,
+        "total_excess_days": 181460.0,
+        "auc": 0.6338039772836364,
+        "recall_at_30": 0.4211994421199442,
+        "precision_at_30": 0.3422096317280453,
+        "excess_capture_at_30": 0.536718836107131,
+        "excess_per_100_flagged": 344.8760623229462,
+        "excess_per_100_unflagged": 127.58301463000062,
+        "post_acute_rate_flagged": 0.5198300283286119,
+        "post_acute_rate_unflagged": 0.3651277848600741,
+        "tp": 9664,
+        "fp": 18576,
+        "fn": 13280,
+        "tn": 52612
+      },
+      "train_sec": 3.657761250040494,
+      "test_post_kpi_base": 182.50541792376663,
+      "test_kpi_delta_base": -10.266434368758752,
+      "test_net_Cash-Only (0% refill)": -2023902.1707166522,
+      "test_post_kpi_Cash-Only (0% refill)": 182.50541792376663,
+      "test_net_Conservative (0.5d, 25%)": -986653.5230678571,
+      "test_post_kpi_Conservative (0.5d, 25%)": 187.63863510814602,
+      "test_net_Base (1.0d, 50%)": 9373288.078445224,
+      "test_post_kpi_Base (1.0d, 50%)": 182.50541792376663,
+      "test_net_Optimistic (1.5d, 75%)": 25431824.804539237,
+      "test_post_kpi_Optimistic (1.5d, 75%)": 177.37220073938724
+    }
+  },
+  "admin_only_control": {
+    "val": {
+      "n": 107157,
+      "n_flagged": 32147,
+      "n_prolonged": 19600,
+      "total_excess_days": 124565.0,
+      "auc": 0.6164702262176499,
+      "recall_at_30": 0.4143877551020408,
+      "precision_at_30": 0.25265188042430087,
+      "excess_capture_at_30": 0.49225705454983343,
+      "excess_per_100_flagged": 190.74252651880423,
+      "excess_per_100_unflagged": 84.31809092121051,
+      "post_acute_rate_flagged": 0.597940709864062,
+      "post_acute_rate_unflagged": 0.44174110118650844,
+      "tp": 8122,
+      "fp": 24025,
+      "fn": 11478,
+      "tn": 63532
+    },
+    "test": {
+      "n": 94132,
+      "n_flagged": 28240,
+      "n_prolonged": 22944,
+      "total_excess_days": 181460.0,
+      "auc": 0.5998718239778436,
+      "recall_at_30": 0.3851115760111576,
+      "precision_at_30": 0.31288951841359774,
+      "excess_capture_at_30": 0.4441033836658217,
+      "excess_per_100_flagged": 285.364730878187,
+      "excess_per_100_unflagged": 153.08838705760942,
+      "post_acute_rate_flagged": 0.5172804532577904,
+      "post_acute_rate_unflagged": 0.3662204820008499,
+      "tp": 8836,
+      "fp": 19404,
+      "fn": 14108,
+      "tn": 51784
+    },
+    "train_sec": 2.4542437499621883,
+    "test_post_kpi_base": 183.3850337823482,
+    "test_kpi_delta_base": -9.386818510177193,
+    "test_net_Cash-Only (0% refill)": -2334410.5526130316,
+    "test_post_kpi_Cash-Only (0% refill)": 183.3850337823482,
+    "test_net_Conservative (0.5d, 25%)": -1386032.1326394435,
+    "test_post_kpi_Conservative (0.5d, 25%)": 188.07844303743678,
+    "test_net_Base (1.0d, 50%)": 8086282.022055255,
+    "test_post_kpi_Base (1.0d, 50%)": 183.3850337823482,
+    "test_net_Optimistic (1.5d, 75%)": 22768942.464084096,
+    "test_post_kpi_Optimistic (1.5d, 75%)": 178.6916245272596
+  },
+  "live_day1_all_stays_check": {
+    "all_adult_stays_2023": 99880,
+    "total_day1_flags_30pct": 29964,
+    "daily_day1_flags": 82.0931506849315,
+    "non_kpi_stays_total": 5748,
+    "flags_on_non_kpi_stays": 2128,
+    "flags_on_kpi_stays": 27836,
+    "kpi_flag_share_realized": 0.2957124038584116,
+    "tp_kpi_caught": 9546,
+    "kpi_recall_realized": 0.41605648535564854,
+    "net_base_paying_all_day1_flags": 8845074.171858247
+  },
+  "deciles_10": [
+    {
+      "decile": 1,
+      "stays": 9414,
+      "prolonged_stays": 3808,
+      "prolonged_rate": 0.4045039303165498,
+      "excess_days": 42933.0,
+      "excess_per_100": 456.05481198215426,
+      "post_acute_rate": 0.5254939451880178,
+      "cum_flag_pct": 10.000849870394765,
+      "cum_recall": 0.16596931659693165,
+      "cum_precision": 0.4045039303165498,
+      "cum_excess_capture": 0.23659759726661522,
+      "cum_post_kpi_base": 188.72646921344494,
+      "cum_net_Cash-Only (0% refill)": -454761.4513751047,
+      "marg_net_Cash-Only (0% refill)": -454761.4513751047,
+      "cum_net_Conservative (0.5d, 25%)": -46044.26902342704,
+      "marg_net_Conservative (0.5d, 25%)": -46044.26902342704,
+      "cum_net_Base (1.0d, 50%)": 4036184.3752813963,
+      "marg_net_Base (1.0d, 50%)": 4036184.3752813963,
+      "cum_net_Optimistic (1.5d, 75%)": 10363885.932914468,
+      "marg_net_Optimistic (1.5d, 75%)": 10363885.932914468
+    },
+    {
+      "decile": 2,
+      "stays": 9413,
+      "prolonged_stays": 2992,
+      "prolonged_rate": 0.31785828110060554,
+      "excess_days": 28537.0,
+      "excess_per_100": 303.1658344842239,
+      "post_acute_rate": 0.5192818442579411,
+      "cum_flag_pct": 20.000637402796073,
+      "cum_recall": 0.296373779637378,
+      "cum_precision": 0.3611834068093695,
+      "cum_excess_capture": 0.39386090598479,
+      "cum_post_kpi_base": 185.5479539370246,
+      "cum_net_Cash-Only (0% refill)": -1215331.1631698296,
+      "marg_net_Cash-Only (0% refill)": -760569.7117947252,
+      "cum_net_Conservative (0.5d, 25%)": -485479.05182754854,
+      "marg_net_Conservative (0.5d, 25%)": -439434.78280412126,
+      "cum_net_Base (1.0d, 50%)": 6804214.955859635,
+      "marg_net_Base (1.0d, 50%)": 2768030.5805782396,
+      "cum_net_Optimistic (1.5d, 75%)": 18103682.02306155,
+      "marg_net_Optimistic (1.5d, 75%)": 7739796.090147082
+    },
+    {
+      "decile": 3,
+      "stays": 9413,
+      "prolonged_stays": 2864,
+      "prolonged_rate": 0.30426006586635507,
+      "excess_days": 25923.0,
+      "excess_per_100": 275.395729310528,
+      "post_acute_rate": 0.5147136938276852,
+      "cum_flag_pct": 30.000424935197383,
+      "cum_recall": 0.4211994421199442,
+      "cum_precision": 0.3422096317280453,
+      "cum_excess_capture": 0.536718836107131,
+      "cum_post_kpi_base": 182.50541792376663,
+      "cum_net_Cash-Only (0% refill)": -2023902.1707166522,
+      "marg_net_Cash-Only (0% refill)": -808571.0075468225,
+      "cum_net_Conservative (0.5d, 25%)": -986653.5230678571,
+      "marg_net_Conservative (0.5d, 25%)": -501174.4712403086,
+      "cum_net_Base (1.0d, 50%)": 9373288.078445224,
+      "marg_net_Base (1.0d, 50%)": 2569073.122585588,
+      "cum_net_Optimistic (1.5d, 75%)": 25431824.804539237,
+      "marg_net_Optimistic (1.5d, 75%)": 7328142.781477688
+    },
+    {
+      "decile": 4,
+      "stays": 9413,
+      "prolonged_stays": 2764,
+      "prolonged_rate": 0.29363646021459683,
+      "excess_days": 21395.0,
+      "excess_per_100": 227.29204291936682,
+      "post_acute_rate": 0.48379900138106874,
+      "cum_flag_pct": 40.00021246759869,
+      "cum_recall": 0.5416666666666666,
+      "cum_precision": 0.3300666613550049,
+      "cum_excess_capture": 0.6546236085087622,
+      "cum_post_kpi_base": 179.56911570985426,
+      "cum_net_Cash-Only (0% refill)": -2869974.1905698003,
+      "marg_net_Cash-Only (0% refill)": -846072.0198531485,
+      "cum_net_Conservative (0.5d, 25%)": -1536062.1258989368,
+      "marg_net_Conservative (0.5d, 25%)": -549408.6028310801,
+      "cum_net_Base (1.0d, 50%)": 11786925.686974052,
+      "marg_net_Base (1.0d, 50%)": 2413637.6085288282,
+      "cum_net_Optimistic (1.5d, 75%)": 32438363.438618965,
+      "marg_net_Optimistic (1.5d, 75%)": 7006538.634079725
+    },
+    {
+      "decile": 5,
+      "stays": 9413,
+      "prolonged_stays": 2410,
+      "prolonged_rate": 0.2560288962073728,
+      "excess_days": 17370.0,
+      "excess_per_100": 184.53203017104005,
+      "post_acute_rate": 0.4370551365133326,
+      "cum_flag_pct": 50.0,
+      "cum_recall": 0.6467050209205021,
+      "cum_precision": 0.31525942293800197,
+      "cum_excess_capture": 0.7503471839523862,
+      "cum_post_kpi_base": 177.00888114562528,
+      "cum_net_Cash-Only (0% refill)": -3848799.793987343,
+      "marg_net_Cash-Only (0% refill)": -978825.6034175426,
+      "cum_net_Conservative (0.5d, 25%)": -2256219.5545613477,
+      "marg_net_Conservative (0.5d, 25%)": -720157.4286624105,
+      "cum_net_Base (1.0d, 50%)": 13650321.57574195,
+      "marg_net_Base (1.0d, 50%)": 1863395.8887679004,
+      "cum_net_Optimistic (1.5d, 75%)": 38306423.390909895,
+      "marg_net_Optimistic (1.5d, 75%)": 5868059.952290932
+    },
+    {
+      "decile": 6,
+      "stays": 9414,
+      "prolonged_stays": 2179,
+      "prolonged_rate": 0.23146377735287868,
+      "excess_days": 14115.0,
+      "excess_per_100": 149.93626513702995,
+      "post_acute_rate": 0.40503505417463354,
+      "cum_flag_pct": 60.00084987039477,
+      "cum_recall": 0.7416753835425384,
+      "cum_precision": 0.30129249291784704,
+      "cum_excess_capture": 0.8281329218560565,
+      "cum_post_kpi_base": 174.69404665788468,
+      "cum_net_Cash-Only (0% refill)": -4914452.735832499,
+      "marg_net_Cash-Only (0% refill)": -1065652.9418451558,
+      "cum_net_Conservative (0.5d, 25%)": -3087997.82719844,
+      "marg_net_Conservative (0.5d, 25%)": -831778.2726370923,
+      "cum_net_Base (1.0d, 50%)": 15154461.427038737,
+      "marg_net_Base (1.0d, 50%)": 1504139.8512967862,
+      "cum_net_Optimistic (1.5d, 75%)": 43431377.76271153,
+      "marg_net_Optimistic (1.5d, 75%)": 5124954.371801635
+    },
+    {
+      "decile": 7,
+      "stays": 9413,
+      "prolonged_stays": 1938,
+      "prolonged_rate": 0.20588547753107406,
+      "excess_days": 11716.0,
+      "excess_per_100": 124.46616381599915,
+      "post_acute_rate": 0.36863911611600975,
+      "cum_flag_pct": 70.00063740279607,
+      "cum_recall": 0.8261419107391911,
+      "cum_precision": 0.2876633329792239,
+      "cum_excess_capture": 0.8926981152871156,
+      "cum_post_kpi_base": 172.63523562656695,
+      "cum_net_Cash-Only (0% refill)": -6070283.117335901,
+      "marg_net_Cash-Only (0% refill)": -1155830.3815034013,
+      "cum_net_Conservative (0.5d, 25%)": -4035820.3569692913,
+      "marg_net_Conservative (0.5d, 25%)": -947822.5297708513,
+      "cum_net_Base (1.0d, 50%)": 16284201.689458735,
+      "marg_net_Base (1.0d, 50%)": 1129740.2624199963,
+      "cum_net_Optimistic (1.5d, 75%)": 47781466.139284074,
+      "marg_net_Optimistic (1.5d, 75%)": 4350088.376572542
+    },
+    {
+      "decile": 8,
+      "stays": 9413,
+      "prolonged_stays": 1652,
+      "prolonged_rate": 0.17550196536704557,
+      "excess_days": 9076.0,
+      "excess_per_100": 96.41984489535749,
+      "post_acute_rate": 0.33634335493466483,
+      "cum_flag_pct": 80.00042493519739,
+      "cum_recall": 0.8981433054393305,
+      "cum_precision": 0.2736435343797307,
+      "cum_excess_capture": 0.9427146478562769,
+      "cum_post_kpi_base": 170.88025326137765,
+      "cum_net_Cash-Only (0% refill)": -7333366.394035394,
+      "marg_net_Cash-Only (0% refill)": -1263083.276699494,
+      "cum_net_Conservative (0.5d, 25%)": -5121592.503089748,
+      "marg_net_Conservative (0.5d, 25%)": -1085772.1461204574,
+      "cum_net_Base (1.0d, 50%)": 16969396.3816764,
+      "marg_net_Base (1.0d, 50%)": 685194.6922176643,
+      "cum_net_Optimistic (1.5d, 75%)": 51211766.65429843,
+      "marg_net_Optimistic (1.5d, 75%)": 3430300.5150143644
+    },
+    {
+      "decile": 9,
+      "stays": 9413,
+      "prolonged_stays": 1352,
+      "prolonged_rate": 0.14363114841177096,
+      "excess_days": 6519.0,
+      "excess_per_100": 69.25528524381176,
+      "post_acute_rate": 0.2723892489110804,
+      "cum_flag_pct": 90.00021246759869,
+      "cum_recall": 0.9570693863319386,
+      "cum_precision": 0.2591980547456887,
+      "cum_excess_capture": 0.978639920643668,
+      "cum_post_kpi_base": 169.44397229422512,
+      "cum_net_Cash-Only (0% refill)": -8708952.707653865,
+      "marg_net_Cash-Only (0% refill)": -1375586.313618472,
+      "cum_net_Conservative (0.5d, 25%)": -6352067.043982521,
+      "marg_net_Conservative (0.5d, 25%)": -1230474.5408927714,
+      "cum_net_Base (1.0d, 50%)": 17188284.531723782,
+      "marg_net_Base (1.0d, 50%)": 218888.15004738653,
+      "cum_net_Optimistic (1.5d, 75%)": 53677254.72711891,
+      "marg_net_Optimistic (1.5d, 75%)": 2465488.0728204725
+    },
+    {
+      "decile": 10,
+      "stays": 9413,
+      "prolonged_stays": 985,
+      "prolonged_rate": 0.10464251566981833,
+      "excess_days": 3876.0,
+      "excess_per_100": 41.17709550621481,
+      "post_acute_rate": 0.25262934239881013,
+      "cum_flag_pct": 100.0,
+      "cum_recall": 1.0,
+      "cum_precision": 0.24374282921854418,
+      "cum_excess_capture": 1.0,
+      "cum_post_kpi_base": 168.39756937067096,
+      "cum_net_Cash-Only (0% refill)": -10222167.736436555,
+      "marg_net_Cash-Only (0% refill)": -1513215.0287826885,
+      "cum_net_Conservative (0.5d, 25%)": -7759560.847813422,
+      "marg_net_Conservative (0.5d, 25%)": -1407493.803830902,
+      "cum_net_Base (1.0d, 50%)": 16836724.345182866,
+      "marg_net_Base (1.0d, 50%)": -351560.1865409205,
+      "cum_net_Optimistic (1.5d, 75%)": 54962455.57898885,
+      "marg_net_Optimistic (1.5d, 75%)": 1285200.851869945
+    }
+  ],
+  "deciles_compact": [
+    {
+      "bucket": "D1 (Top 10%)",
+      "stays": 9414,
+      "prolonged_stays": 3808,
+      "prolonged_rate": 0.4045039303165498,
+      "excess_per_100": 456.05481198215426,
+      "post_acute_rate": 0.5254939451880178,
+      "cum_recall": 0.16596931659693165,
+      "cum_excess_capture": 0.23659759726661522,
+      "cum_net_base": 4036184.3752813963
+    },
+    {
+      "bucket": "D2 (10\u201320%)",
+      "stays": 9413,
+      "prolonged_stays": 2992,
+      "prolonged_rate": 0.31785828110060554,
+      "excess_per_100": 303.1658344842239,
+      "post_acute_rate": 0.5192818442579411,
+      "cum_recall": 0.296373779637378,
+      "cum_excess_capture": 0.39386090598479,
+      "cum_net_base": 6804214.955859635
+    },
+    {
+      "bucket": "D3 (20\u201330% \u00b7 Worklist Cutoff)",
+      "stays": 9413,
+      "prolonged_stays": 2864,
+      "prolonged_rate": 0.30426006586635507,
+      "excess_per_100": 275.395729310528,
+      "post_acute_rate": 0.5147136938276852,
+      "cum_recall": 0.4211994421199442,
+      "cum_excess_capture": 0.536718836107131,
+      "cum_net_base": 9373288.078445224
+    },
+    {
+      "bucket": "D4\u2013D7 (Middle 40%)",
+      "stays": 37653,
+      "prolonged_stays": 9291,
+      "prolonged_rate": 0.24675324675324675,
+      "excess_per_100": 171.55605131065255,
+      "post_acute_rate": 0.4236315831407856,
+      "cum_recall": 0.8261419107391911,
+      "cum_excess_capture": 0.8926981152871156,
+      "cum_net_base": 16284201.689458735
+    },
+    {
+      "bucket": "D8\u2013D10 (Bottom 30%)",
+      "stays": 28239,
+      "prolonged_stays": 3989,
+      "prolonged_rate": 0.14125854314954495,
+      "excess_per_100": 68.95074188179468,
+      "post_acute_rate": 0.28712064874818516,
+      "cum_recall": 1.0,
+      "cum_excess_capture": 1.0,
+      "cum_net_base": 16836724.345182866
+    }
+  ],
+  "bootstrap_ci_hgb": {
+    "auc_ci": [
+      0.6285270145789327,
+      0.6373044282390218
+    ],
+    "rec30_ci": [
+      0.41507770912548664,
+      0.4265916430287528
+    ],
+    "prec30_ci": [
+      0.336614730878187,
+      0.34787623937677054
+    ],
+    "net_base_ci": [
+      9127699.966235545,
+      9622023.759814553
+    ],
+    "post_kpi_base_ci": [
+      182.33541728636382,
+      182.67326732673268
+    ]
+  },
+  "explainability": {
+    "global_groups": [
+      {
+        "group": "Provisional Diagnosis & Severity",
+        "imp_mean": 0.07273066179126961,
+        "imp_std": 0.0030951115037551797,
+        "share_pct": 41.816724445614355
+      },
+      {
+        "group": "Arrival Channel (ED / Admission Type)",
+        "imp_mean": 0.037584091957739776,
+        "imp_std": 0.0008810252599293124,
+        "share_pct": 21.609092757136036
+      },
+      {
+        "group": "Hospital Identity (Process Effect)",
+        "imp_mean": 0.03388493014280911,
+        "imp_std": 0.0022486023876495927,
+        "share_pct": 19.482247950764943
+      },
+      {
+        "group": "Patient Age Group",
+        "imp_mean": 0.013625502429906167,
+        "imp_std": 0.0016072042855289612,
+        "share_pct": 7.834025794782869
+      },
+      {
+        "group": "Insurance / Payer",
+        "imp_mean": 0.011735007761158277,
+        "imp_std": 0.0006752635158731509,
+        "share_pct": 6.747079894911752
+      },
+      {
+        "group": "3-Digit ZIP & Sex",
+        "imp_mean": 0.004367015079233627,
+        "imp_std": 0.0007486658511756092,
+        "share_pct": 2.5108291567900434
+      }
+    ],
+    "local_high_risk": {
+      "row_idx": 2645,
+      "baseline_prob": 0.19141855813598557,
+      "pred_prob": 0.6465280664694903,
+      "sum_check_prob": 0.6465280664694903,
+      "actual_los": 35,
+      "p75_ruler": 9.0,
+      "actual_excess": 26.0,
+      "age_group": "70 or Older",
+      "admission": "Emergency",
+      "ed_indicator": "Y",
+      "payer": "Medicare",
+      "drg": "231",
+      "drg_desc": "MAJOR LARGE BOWEL PROCEDURES",
+      "severity": "3",
+      "facility": "Strong Memorial Hospital",
+      "disposition": "Skilled Nursing Home",
+      "contributions": [
+        {
+          "group": "Provisional Diagnosis & Severity",
+          "delta_pp": 34.663026636996825
+        },
+        {
+          "group": "Arrival Channel (ED / Admission Type)",
+          "delta_pp": 4.9815204195887866
+        },
+        {
+          "group": "Hospital Identity (Process Effect)",
+          "delta_pp": 3.71646612824545
+        },
+        {
+          "group": "Insurance / Payer",
+          "delta_pp": 1.5544764204410806
+        },
+        {
+          "group": "Patient Age Group",
+          "delta_pp": 1.4696988268425626
+        },
+        {
+          "group": "3-Digit ZIP & Sex",
+          "delta_pp": -0.8742375987642234
+        }
+      ]
+    },
+    "local_low_risk": {
+      "row_idx": 71,
+      "baseline_prob": 0.19141855813598557,
+      "pred_prob": 0.0421780777178377,
+      "sum_check_prob": 0.042178077717837714,
+      "actual_los": 1,
+      "p75_ruler": 3.0,
+      "actual_excess": 0.0,
+      "age_group": "30 to 49",
+      "admission": "Elective",
+      "ed_indicator": "N",
+      "payer": "Private Health Insurance",
+      "drg": "519",
+      "drg_desc": "UTERINE AND ADNEXA PROCEDURES FOR LEIOMYOMA",
+      "severity": "1",
+      "facility": "Nicholas H. Noyes Memorial Hospital",
+      "disposition": "Home or Self Care",
+      "contributions": [
+        {
+          "group": "Provisional Diagnosis & Severity",
+          "delta_pp": -8.46182202326999
+        },
+        {
+          "group": "Arrival Channel (ED / Admission Type)",
+          "delta_pp": -3.5351132464172825
+        },
+        {
+          "group": "Insurance / Payer",
+          "delta_pp": -1.2065327292833985
+        },
+        {
+          "group": "Patient Age Group",
+          "delta_pp": -1.0505063344646899
+        },
+        {
+          "group": "Hospital Identity (Process Effect)",
+          "delta_pp": -0.6523081692433803
+        },
+        {
+          "group": "3-Digit ZIP & Sex",
+          "delta_pp": -0.01776553913604268
+        }
+      ]
+    }
+  },
+  "fairness": {
+    "race": [
+      {
+        "group": "White",
+        "stays": 74026,
+        "base_prolonged_rate": 0.23803798665333803,
+        "excess_per_100": 174.63458784751305,
+        "flag_rate": 0.28929024937184233,
+        "recall_at_cutoff": 0.4081493672322797,
+        "precision_at_cutoff": 0.33583936493112304
+      },
+      {
+        "group": "Black/African American",
+        "stays": 12257,
+        "base_prolonged_rate": 0.2800848494737701,
+        "excess_per_100": 287.5989230643714,
+        "flag_rate": 0.35693889206167906,
+        "recall_at_cutoff": 0.471890474803379,
+        "precision_at_cutoff": 0.3702857142857143
+      },
+      {
+        "group": "Other Race",
+        "stays": 6504,
+        "base_prolonged_rate": 0.2395448954489545,
+        "excess_per_100": 205.62730627306274,
+        "flag_rate": 0.3033517835178352,
+        "recall_at_cutoff": 0.43709884467265725,
+        "precision_at_cutoff": 0.345159655347187
+      }
+    ],
+    "payer": [
+      {
+        "group": "Medicare",
+        "stays": 59774,
+        "base_prolonged_rate": 0.2653160236892294,
+        "excess_per_100": 205.14939605848696,
+        "flag_rate": 0.3522936393749791,
+        "recall_at_cutoff": 0.45456838388296866,
+        "precision_at_cutoff": 0.3423402032481717
+      },
+      {
+        "group": "Medicaid",
+        "stays": 15464,
+        "base_prolonged_rate": 0.22296947749612003,
+        "excess_per_100": 212.08613554061046,
+        "flag_rate": 0.24469736161407138,
+        "recall_at_cutoff": 0.38428074245939675,
+        "precision_at_cutoff": 0.3501585623678647
+      },
+      {
+        "group": "Blue Cross/Blue Shield",
+        "stays": 9910,
+        "base_prolonged_rate": 0.16942482341069626,
+        "excess_per_100": 107.63874873864782,
+        "flag_rate": 0.15590312815338042,
+        "recall_at_cutoff": 0.2936271590232281,
+        "precision_at_cutoff": 0.31909385113268607
+      },
+      {
+        "group": "Private Health Insurance",
+        "stays": 4015,
+        "base_prolonged_rate": 0.1780821917808219,
+        "excess_per_100": 114.37110834371109,
+        "flag_rate": 0.1917808219178082,
+        "recall_at_cutoff": 0.34965034965034963,
+        "precision_at_cutoff": 0.3246753246753247
+      }
+    ]
+  },
+  "pilot_4_hospitals": {
+    "facilities": [
+      "Strong Memorial Hospital",
+      "Rochester General Hospital",
+      "The Unity Hospital of Rochester",
+      "Highland Hospital"
+    ],
+    "stays_share": 0.7622700038244168,
+    "excess_share": 0.892857930122341,
+    "eval_30": {
+      "n": 71754,
+      "n_flagged": 21526,
+      "n_prolonged": 18873,
+      "total_excess_days": 162018.0,
+      "auc": 0.6274543448374026,
+      "recall_at_30": 0.4026916759391724,
+      "precision_at_30": 0.35306141410387437,
+      "excess_capture_at_30": 0.4943833401227024,
+      "excess_per_100_flagged": 372.1035027408715,
+      "excess_per_100_unflagged": 163.09429003742932,
+      "post_acute_rate_flagged": 0.5267583387531357,
+      "post_acute_rate_unflagged": 0.380922991160309,
+      "tp": 7600,
+      "fp": 13926,
+      "fn": 11273,
+      "tn": 38955
+    },
+    "net_base": 7507899.06831371
+  },
+  "scalability": {
+    "fl_train_rows": 111559,
+    "fl_train_sec": 3.657761250040494,
+    "fl_daily_rows": 275,
+    "fl_daily_e2e_ms": 11.843108301400207,
+    "ny_2023_adult_rows": 1471788,
+    "ny_train_sec": 83.66064170800382,
+    "ny_train_peak_mb": 840.5843963623047,
+    "ny_daily_rows": 4030,
+    "ny_daily_e2e_ms": 31.84764999896288
+  }
+}
