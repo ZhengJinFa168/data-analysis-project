@@ -29,6 +29,8 @@ To prevent future leakage across the post-COVID delay surge while maximizing pre
 1. **Selection Split:** Train on `2018` (`111,559` all adult stays) and compare candidate models on `2019` KPI-eligible stays (`107,157`).
 2. **Pre-Test Refit:** Once `HistGradientBoosting` is selected on `2019` validation, refit models on **`2018 + 2019` combined (`223,694` adult stays)** before evaluating **once** on unseen `2023` stays.
 
+**Why Chronological Holdout Instead of k-Fold Cross-Validation:** Standard k-fold cross-validation shuffles stays randomly across years, leaking `2019` outcomes into `2018` training and overstating live forward-looking performance. Multi-year rolling CV is also constrained because `2017` is locked inside `DIM_DRG_RULER` and `2020–2022` are excluded due to COVID-19 disruption, leaving `2018` and `2019` as the only clean pre-test years. With `107,157` KPI stays in `2019` validation alone, statistical sampling variance is already minimal (`±0.005` AUC on 2023 bootstrap).
+
 | Split Role | Year(s) | All Adult Stays (Day-1 Scope) | All Prolonged % (Excess / 100) | KPI-Eligible Stays (Excl. Deaths/Transfers) | KPI Prolonged % (Excess / 100) | Role in Pipeline |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Frozen Ruler** | 2017 | 1,020 NY cells | — | — | — | Static `p75_used` in `DIM_DRG_RULER`. |
