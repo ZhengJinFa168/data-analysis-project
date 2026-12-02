@@ -7,179 +7,165 @@
 
 ## Executive Summary
 
-In **WP1**, we showed that Finger Lakes lost **181,460 excess bed-days** in 2023 (**192.8 per 100 KPI-eligible admissions**) because post-acute discharge arrangements start too late. In **WP2**, we designed a hybrid hospital data platform that scores new adult admissions at **06:30 AM** and flags the **top 30% (~77–82 patients/day across 45 case managers)** on the **07:00 AM** EHR worklist.
+In **WP1**, we showed that Finger Lakes lost **181,460 excess bed-days** in 2023 (**192.8 per 100 KPI-eligible admissions**) and set **Hypothesis H1 (`>=65%` of prolonged stays caught inside the top 30% morning worklist)**. In **WP2**, we designed a hybrid hospital data platform that scores new adult admissions at **06:30 AM** and flags the **top 30% (~77–82 patients/day across 45 case managers)** on the **07:00 AM** EHR worklist.
 
-In **WP3**, we test whether a Day-1 supervised model built on real NY SPARCS records is accurate, explainable, and financially viable enough to run that morning list:
+Testing on **94,132 unseen 2023 KPI stays** shows clear signal above baselines, **but WP1 Hypothesis H1 (`65%`) is not met**:
 
-- **Validation & Unseen Test Performance:** Trained on 2018 (`111,559` stays) and selected on 2019 (`107,157` KPI stays, `0.680` AUC), our **`HistGradientBoosting` classifier** reaches **`0.634` AUC** on unseen post-COVID 2023 stays (`94,132` KPI stays), catching **42.1% of prolonged stays** (`9,664 / 22,944`) and **53.7% of all excess bed-days** inside the top 30% worklist (vs. 30.0% for random selection and 39.2% for a simple clinical heuristic).
-- **KPI & Financial Translation:** Under WP1's **Base Case** (`1.0` bed-day saved per caught stay, `50%` of freed beds refilled), the model reduces the regional KPI from **`192.8` to `182.5` excess bed-days per 100 admissions** (`-10.3`, vs. WP1's Year-1 target of `176.9`) and generates **+$9.37M/year net** (`95% CI: $9.13M–$9.62M`, or **+$4.32M/year** above random flagging). Under **Cash-Only** (`0%` bed refill), it loses **-$2.02M/year** because `34.2%` precision sits below the `53.3%` cash-only break-even bar.
-- **Recommendation — `IMPROVE`:** Do not deploy across all 17 hospitals on public billing fields alone, and do not stop. Launch a **90-day controlled pilot in the 4 Rochester hub hospitals** (`76.2%` of stays, `89.3%` of excess bed-days, **+$7.51M/year** Base value) to connect WP2's missing Day-1 signals (`lives_alone_flag`, `prior_nursing_home_flag`, and `open_snf_beds_nearby`) before regional rollout.
+- **Bounded Test Performance (`0.601–0.641` AUC · `38.8%–42.8%` Recall @ Top 30%):** Because public SPARCS diagnosis (`apr_drg_code`) and illness severity (`apr_severity_of_illness_code`) are **coded after discharge** (and APR severity grows with in-hospital complications), they are optimistic proxies for Day-1 ED diagnoses. After selecting `HistGradientBoosting` on 2019 validation (`0.680` AUC) and refitting on `2018+2019` (`223,694` stays), unseen 2023 performance sits between a **Strict Day-1 Lower Bound** (8 admin/arrival features, zero diagnosis: **`0.601` AUC, `38.8%` recall**) and a **Discharge-DRG Upper Bound** (13 features: **`0.641` AUC, `42.8%` recall**), both below WP1's `65%` target.
+- **Incremental Model Lift vs. WP1 Economic Baseline (`+$3.12M to +$4.57M/yr` Base):** In WP1's Base scenario (`1.0` day saved, `50%` bed refill), flagging 30% of patients *at random* already returns **`+$5.05M/yr`** (because base prolonged risk `24.4%` exceeds the `12.9%` Base break-even rate). Our model adds **`+$3.12M to +$4.57M/yr` in pure targeting lift** on top of random selection (bringing total Base program value to `+$8.17M–$9.62M/yr` and cutting the KPI from `192.8` to `183.3–182.3` vs. `176.9` target). Across economic assumptions, total program value spans **`-$2.31M` (Cash-Only, `0%` refill)** to **`+$25.95M` (Optimistic)** — proving financial upside is driven far more by bed-refill assumptions than by statistical noise.
+- **Recommendation — `IMPROVE`:** Because **H1 (`65%`) is not met** and public SPARCS lacks true 06:00 AM ED working diagnoses, nursing-note flags, and live nursing-home beds, we recommend **`IMPROVE`**: run a gated **90-day pilot in the 4 Rochester hub hospitals** (`76.2%` of stays, `89.3%` of excess bed-days) to wire WP2's real Day-1 feeds before system-wide rollout.
 
 ---
 
-## 1. Business Problem, Target & Temporal Split (CRISP-DM Phases 1–3)
+## 1. Business Problem, Target & Temporal Protocol (CRISP-DM Phases 1–3)
 
 ### 1.1 Target Variable and WP1 Hypotheses
 Joining `FCT_COMPLETED_STAY` to the frozen 2017 NY statewide 75th-percentile benchmark in `DIM_DRG_RULER` (`1,020` DRG × severity cells, with 2017 DRG/severity fallback for the `7.8%` of stays in post-2017 split codes), we predict a single binary target:
 - **`prolonged = 1`** if `los > p75_used`, else `0` (`24.4%` of 2023 KPI stays, averaging `7.91` excess days each).
-- Using this model, we directly evaluate **H1** (`>=65%` recall at top 30%), **H2** (concentration of post-acute discharges — SNF, home health, rehab, hospice — in top risk deciles), and **H3** (whether hospital identity predicts delays after patient-mix adjustment), while **H4** (realized days saved per flagged patient) is tested prospectively in the pilot.
+- We test **H1** (`>=65%` recall @ 30%), **H2** (post-acute care concentration across top risk deciles), and **H3** (whether hospital identity retains predictive signal after patient-mix controls); **H4** (realized days saved per caught stay) requires prospective pilot measurement.
 
-### 1.2 Chronological Split & Denominator Alignment
-To mirror live deployment across the post-COVID nursing-home crunch without future leakage, we split strictly by year and track both **All Adult Stays** (what arrives at 06:30 AM on Day 1) and **KPI-Eligible Stays** (excluding in-hospital deaths and acute transfers per WP1 Rule 5):
+### 1.2 Three-Step Chronological Split & Denominator Alignment
+To prevent future leakage across the post-COVID delay surge while maximizing pre-test training data:
+1. **Selection Split:** Train on `2018` (`111,559` all adult stays) and compare candidate models on `2019` KPI-eligible stays (`107,157`).
+2. **Pre-Test Refit:** Once `HistGradientBoosting` is selected on `2019` validation, refit models on **`2018 + 2019` combined (`223,694` adult stays)** before evaluating **once** on unseen `2023` stays.
 
-| Split Role | Year | All Adult Stays (Day-1 Scope) | All Prolonged % (Excess / 100) | KPI-Eligible Stays (Excl. Deaths/Transfers) | KPI Prolonged % (Excess / 100) | Pipeline Usage |
+| Split Role | Year(s) | All Adult Stays (Day-1 Scope) | All Prolonged % (Excess / 100) | KPI-Eligible Stays (Excl. Deaths/Transfers) | KPI Prolonged % (Excess / 100) | Role in Pipeline |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Frozen Ruler** | 2017 | 1,020 NY cells | — | — | — | Defines static `p75_used` in `DIM_DRG_RULER` only. |
-| **Train Set** | 2018 | **111,559** | 19.3% (120.8) | 106,605 | 19.5% (117.0) | Trains models on all arriving Day-1 patients. |
-| **Validation Set** | 2019 | 112,135 | 18.2% (119.7) | **107,157** | 18.3% (116.2) | Compares candidate models on consistent KPI rules. |
-| **Unseen Test Set** | 2023 | 99,880 | 24.3% (201.1) | **94,132** | 24.4% (**192.8**) | Evaluated once against WP1's exact financial baseline. |
+| **Frozen Ruler** | 2017 | 1,020 NY cells | — | — | — | Static `p75_used` in `DIM_DRG_RULER`. |
+| **Val Train** | 2018 | 111,559 | 19.3% (120.8) | 106,605 | 19.5% (117.0) | Fits candidate models for 2019 selection. |
+| **Validation** | 2019 | 112,135 | 18.2% (119.7) | **107,157** | 18.3% (116.2) | Selects primary model under KPI rules. |
+| **Pre-Test Refit** | 2018+2019 | **223,694** | 18.7% (120.2) | 213,762 | 18.9% (116.6) | Refits locked models on 2× training volume. |
+| **Unseen Test** | 2023 | 99,880 | 24.3% (201.1) | **94,132** | 24.4% (**192.8**) | Evaluated once vs. WP1 baseline. |
 
-**Why both denominators matter operationally:** On Day 1 at 07:00 AM, clinicians do not yet know which `5.8%` (`5,748 / 99,880`) of 2023 admissions will end in death or acute transfer. Scoring all `99,880` arriving adults and flagging the top 30% (`29,964` flags/year = **82.1/day**) places `2,128` flags on non-KPI stays and `27,836` on KPI-eligible stays (`29.6%`), still catching `9,546` prolonged KPI stays (**41.6% recall**) and yielding **+$8.85M/year** Base net value even when charging the `$200` review cost on every single one of the `29,964` flags.
+**Live Day-1 Dilution Check:** On Day 1 at 07:00 AM, clinicians do not yet know which `5.8%` (`5,748 / 99,880`) of arrivals will end in death or acute transfer. Flagging top `30%` of all `99,880` arriving 2023 adults (`29,964` flags = **82.1/day**) places `2,029–2,084` flags on non-KPI stays, catches `8,798–9,714` KPI prolonged stays (`38.3%–42.3%` recall), and still adds **`+$2.98M to +$4.40M/yr` Base lift over random** even after paying `$200` on every arriving flag.
 
-### 1.3 Day-1 Data Understanding & 13-Feature Set (`FCT_DAY1_WORKLIST`)
-Profiling Day-1 inputs across 2018 Train (`111,559` stays) and 2023 Test (`94,132` KPI stays) reveals stable clinical gradients alongside post-COVID volume shifts:
+### 1.3 Day-1 Data Understanding & Explicit Bounds on SPARCS Diagnosis Coding
+Profiling inputs across the `2018+2019` refit cohort (`223,694` stays) and unseen `2023` KPI test (`94,132` stays):
 
-| Day-1 Input Dimension | 2018 Train Share | 2023 Test Share | 2023 Prolonged Rate (Group vs. Reference) | Modeling & Data-Cleaning Note |
+| Day-1 Input Dimension | 2018–19 Train | 2023 Test | 2023 Prolonged (Group vs. Ref) | Data Prep & Clinical Note |
 | :--- | :---: | :---: | :---: | :--- |
-| **Older Adults (`70 or Older`)** | 44.0% | 46.7% | **27.4%** vs. 18.5% *(age 18–49)* | Strongest demographic predictor of post-acute care need. |
-| **Unplanned Arrival (`Emergency`/`Urgent`)** | 81.5% | 86.1% | **25.8%** vs. 15.4% *(`Elective`)* | `80.4%` enter via the ED (`'true'`/`'false'` in 2018–19 standardized to `'Y'`/`'N'`). |
-| **Public Payers (`Medicare` / `Medicaid`)** | 63.1% / 14.8% | 63.5% / 16.4% | **25.7%** vs. 19.2% *(Commercial)* | Strong age–payer overlap: **92.3%** of `70+` use Medicare; **50.0%** of `<50` use Medicaid. |
-| **4 Rochester Hub Hospitals** | 73.6% | 76.2% | **26.3%** vs. 18.2% *(13 community sites)* | Captures regional referral concentration and site discharge bottlenecks. |
-| **Missing 3-Digit ZIP (`is_missing_zip`)** | 0.9% (`995`) | 1.1% (`1,020`) | Preserved as `"MISSING"` + binary flag | Avoids dropping unhoused, rural, or privacy-redacted patients at 06:30 AM. |
+| **Older Adults (`70 or Older`)** | 44.5% | 46.7% | **27.4%** vs. 18.5% *(age 18–49)* | Primary demographic driver of functional/SNF needs. |
+| **Unplanned (`Emergency`/`Urgent`)** | 81.4% | 86.1% | **25.8%** vs. 15.4% *(`Elective`)* | `80.4%` via ED (`'true'`/`'false'` standardized to `'Y'`/`'N'`). |
+| **Public Payers (`Medicare`/`Medicaid`)** | 61.3% / 13.9% | 63.5% / 16.4% | **25.7%** vs. 19.2% *(Commercial)* | **92.3%** of `70+` use Medicare; **50.0%** of `<50` use Medicaid. |
+| **4 Rochester Hub Hospitals** | 74.2% | 76.2% | **26.3%** vs. 18.2% *(13 community)* | Hub concentration of tertiary referrals and SNF bottlenecks. |
+| **Missing 3-Digit ZIP (`is_missing_zip`)** | 0.9% (`1,955`) | 1.1% (`1,020`) | Kept as `"MISSING"` + binary flag | Preserves unhoused/redacted admissions in the 07:00 list. |
 
-We feed **13 clean, non-collinear Day-1 features** aligned with WP2 (`FCT_DAY1_WORKLIST` joined to `DIM_FACILITY`, `DIM_PATIENT`, and `DIM_DRG_RULER`):
-- **Administrative, Arrival & Demographic (8):** `permanent_facility_id`, `type_of_admission`, `emergency_department_indicator`, `payment_typology_1`, `age_group`, `gender`, `zip_code_3_digits`, and `is_missing_zip`.
-- **Provisional Clinical Proxy (5):** `apr_mdc_code`, `apr_medical_surgical`, `apr_drg_code`, `apr_severity_of_illness_code`, and `p75_used` — representing the admitting ED working diagnosis in WP2's `FCT_DAY1_WORKLIST`. To bracket coding uncertainty without complex simulations, we also evaluate an **8-feature Admin/Demographics Only control** (no diagnosis fields) on the 2023 test set.
-- **Strictly Excluded:** Post-discharge columns (`los`, `los_capped`, `patient_disposition`, `total_costs`, `kpi_eligible`, `excess_bed_days`) to prevent leakage, and `race`/`ethnicity` (held out strictly for post-hoc fairness checks). Public SPARCS still lacks WP2's `lives_alone_flag`, `prior_nursing_home_flag`, and `open_snf_beds_nearby`.
+**Critical Coding Limitation (Why We Report a Bounded Interval):** In public SPARCS, `apr_drg_code` and especially `apr_severity_of_illness_code` (`1–4`) are **coded after discharge**, not recorded by the ED on Day 1. APR severity increases when a patient develops complications *during* the hospital stay (partial look-ahead), and WP2 established a `15–20%` shift between initial and final diagnosis. We therefore bound true Day-1 performance between two transparent models:
+- **Strict Day-1 Lower Bound (8 features, zero diagnosis):** `permanent_facility_id`, `type_of_admission`, `emergency_department_indicator`, `payment_typology_1`, `age_group`, `gender`, `zip_code_3_digits`, and `is_missing_zip` (100% available at admission).
+- **Discharge-DRG Upper Bound (13 features):** adds `apr_mdc_code`, `apr_medical_surgical`, `apr_drg_code`, `apr_severity_of_illness_code`, and `p75_used` as an optimistic ceiling until live EDIS working diagnoses are connected in the pilot.
+- **Strictly Excluded:** `los`, `los_capped`, `patient_disposition`, `total_costs`, `kpi_eligible`, `excess_bed_days` (post-exit outcomes), plus `race`/`ethnicity` (fairness check only). Public SPARCS still omits WP2's `lives_alone_flag`, `prior_nursing_home_flag`, and `open_snf_beds_nearby`.
 
 ---
 
-## 2. Modelling Technique & Validation Selection (CRISP-DM Phase 4)
+## 2. Technique Justification & 2019 Validation Selection (CRISP-DM Phase 4)
 
-### 2.1 Why Supervised Histogram Gradient Boosting?
-- **Supervised vs. Unsupervised:** Historical stays carry verified outcomes (`prolonged`), letting us directly rank daily admissions by overstay probability; unsupervised clustering groups similar patients but cannot optimize the 07:00 AM triage cutoff.
-- **Model Type (`HistGradientBoosting`):** Hospital intake mixes high-cardinality codes (`17` hospitals, `264` DRGs, ZIPs, payers) with non-linear interactions (for example, advanced age matters far more for unplanned emergency admissions at congested urban hubs than for planned surgery). Histogram-based gradient boosting splits categorical codes natively without wide one-hot matrices, trains on CPU in **3.7 seconds**, and outperforms linear models without the infrastructure cost or opacity of deep neural networks.
+We use **supervised tabular gradient boosting (`HistGradientBoosting`)** rather than unsupervised clustering (which cannot rank daily admissions against a fixed cutoff) or deep neural networks (unneeded on structured codes). Histogram gradient boosting splits categorical hospital and diagnosis codes natively and learns non-linear interactions (`hospital × arrival × age`) in ~3 seconds on CPU.
 
-### 2.2 Candidate Comparison on 2019 Validation (`n = 107,157` KPI Stays)
-*(Metrics explained briefly: **AUC** = probability a prolonged stay is ranked above a normal stay, from 0.50 random to 1.00 ideal; **Recall@30%** = % of all prolonged stays caught in the top 30% worklist; **Precision@30%** = % of flagged patients who actually overstay.)*
-
-| Candidate Model (Trained on 2018, Evaluated on 2019 KPI) | Train Time | Val AUC | Val Recall@30% | Val Precision@30% | Selection Decision |
+| Candidate Model (2018 Train -> 2019 KPI Validation, `n = 107,157`) | Train Time | Val AUC | Val Recall@30% | Val Precision@30% | Selection Decision |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| Random 30% Selection | 0.0 s | 0.500 | 30.0% | 18.3% | No-skill floor |
-| Simple Clinical Heuristic (from WP1 EDA) | 0.01 s | 0.593 | 38.7% | 23.6% | Manual point-score benchmark |
-| Logistic Regression (L2, one-hot) | 0.9 s | 0.649 | 46.1% | 28.1% | Linear additive baseline |
-| Random Forest (150 bagged trees) | 5.1 s | 0.661 | 46.6% | 28.4% | Non-linear bagged baseline |
-| **HistGradientBoosting** *(13 Day-1 features)* | **3.7 s** | **0.680** | **48.9%** | **29.8%** | **Selected Primary Model** |
-
-`HistGradientBoosting` leads every validation metric (`+0.087` AUC and `+10.2 pp` recall above the heuristic; `+0.019` AUC above Random Forest) and is locked in before touching 2023.
+| Random 30% Flagging | 0.0 s | 0.500 | 30.0% | 18.3% | No-model baseline |
+| Simple Clinical Heuristic (from WP1 EDA) | 0.01 s | 0.593 | 38.7% | 23.6% | Transparent point score |
+| Lower Bound: `HistGradientBoosting` *(8 admin features, no DRG)* | 1.7 s | 0.616 | 41.4% | 25.3% | Strict Day-1 reference |
+| Logistic Regression *(13 features, L2 one-hot)* | 1.1 s | 0.649 | 46.1% | 28.1% | Linear additive baseline |
+| Random Forest *(13 features, 150 trees)* | 6.3 s | 0.661 | 46.6% | 28.4% | Non-linear bagged baseline |
+| **`HistGradientBoosting` (Selected)** *(13 features, DRG proxy)* | **3.2 s** | **0.680** | **48.9%** | **29.8%** | **Selected on 2019 Val** |
 
 ---
 
 ## 3. Unseen 2023 Test Evaluation vs. WP1 Baseline (CRISP-DM Phase 5)
 
-### 3.1 Test Set Comparison & Primary KPI Impact (`n = 94,132` KPI Stays)
+### 3.1 Bounded 2023 Test Results (After `2018+2019` Refit, `n = 94,132` KPI Stays)
 
-| Benchmark / Model on Unseen 2023 KPI Stays | Test AUC | Test Recall@30% | Test Precision@30% | Post-Intervention KPI (Base 1.0d) | Net Base Value ($/yr) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **2023 Do-Nothing Baseline (WP1)** | — | 0.0% | — | **192.8 / 100** | $0.00M |
-| **WP1 Year-1 Aspirational Target (H1 = 65%)** | — | 65.0% | 52.8% | **176.9 / 100** *(-15.8)* | +$17.53M |
-| Random 30% Flagging | 0.500 | 30.0% | 24.4% | 185.5 / 100 *(-7.3)* | +$5.05M |
-| Admin/Demographics Control *(8 features, no diagnosis)* | 0.600 | 38.5% | 31.3% | 183.4 / 100 *(-9.4)* | +$8.09M |
-| Simple Clinical Heuristic (from WP1 EDA) | 0.599 | 39.2% | 31.8% | 183.2 / 100 *(-9.5)* | +$8.32M |
-| Logistic Regression | 0.631 | 42.4% | 34.4% | 182.4 / 100 *(-10.3)* | +$9.46M |
-| Random Forest | 0.636 | 43.0% | 34.9% | 182.3 / 100 *(-10.5)* | +$9.68M |
-| **HistGradientBoosting (Selected on 2019 Val)** | **0.634** | **42.1%** | **34.2%** | **182.5 / 100 (-10.3)** | **+$9.37M** |
+| Benchmark / Model on Unseen 2023 KPI Stays | Test AUC | Recall @30% | Precision @30% | Post-KPI (Base 1.0d) | **Model Lift vs. Random 30%** | Total Program Net (Base) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **2023 Do-Nothing Baseline (WP1)** | — | 0.0% | — | **192.8 / 100** | — | $0.00M |
+| **WP1 Year-1 Target (H1 = 65% — Not Met)** | — | 65.0% | 52.8% | **176.9 / 100** *(-15.8)* | +$12.48M | +$17.53M |
+| Random 30% Flagging *(Baseline Economics)* | 0.500 | 30.0% | 24.4% | 185.5 / 100 *(-7.3)* | $0.00M | +$5.05M |
+| **Lower Bound: Strict Day-1 HGB** *(No Diag.)* | **0.601** | **38.8%** | **31.5%** | **183.3 / 100 (-9.4)** | **+$3.12M** | +$8.17M |
+| Simple Clinical Heuristic (from WP1 EDA) | 0.599 | 39.2% | 31.8% | 183.2 / 100 *(-9.5)* | +$3.27M | +$8.32M |
+| Logistic Regression *(Upper Bound Proxy)* | 0.634 | 43.1% | 35.0% | 182.3 / 100 *(-10.5)* | +$4.68M | +$9.73M |
+| Random Forest *(Upper Bound Proxy)* | 0.641 | 43.3% | 35.2% | 182.2 / 100 *(-10.6)* | +$4.76M | +$9.81M |
+| **Upper Bound: Selected HGB** *(+ DRG Proxy)* | **0.641** | **42.8%** | **34.8%** | **182.3 / 100 (-10.4)** | **+$4.57M** | +$9.62M |
 
-**Key evaluation findings:**
-1. **Clear lift over baselines, clear gap vs. H1:** Selected `HistGradientBoosting` catches `9,664` prolonged stays (`+2,781` over random) and **53.7% of all regional excess bed-days** (`344.9` excess days/100 in the flagged 30% vs. `127.6` in the unflagged 70%), lowering the regional KPI from **`192.8` to `182.5`** (`65%` of WP1's Year-1 KPI reduction goal). However, public SPARCS fields alone plateau around `42–43%` recall — below WP1's `65%` H1 target — confirming why WP2's nursing-note and SNF-bed features are needed. Even if admission diagnoses are completely missing (`Admin/Demographics Control`), performance stays above random at `0.600` AUC and `+$8.09M/yr`.
-2. **Future WP4 Modelling Enhancements:** Notice that while `HistGradientBoosting` clearly won 2019 Validation (`0.680` vs. `0.661`), `Random Forest` (bagging shallower trees) weathered the 4-year post-COVID shift slightly better on 2023 Test (`0.636` vs. `0.634`). In WP4, retraining on recent stays should test a simple `HistGradientBoosting + Random Forest` average for drift stability, alongside a two-stage expected excess-days hurdle score to further prioritize multi-week SNF stays.
+**Key Takeaways:**
+1. **Interval vs. WP1 H1:** Real Day-1 performance sits between **`0.601` AUC (`38.8%` recall)** and **`0.641` AUC (`42.8%` recall)** — capturing `44.6%–53.2%` of excess bed-days (`+2,009` to `+2,941` caught stays over random) and cutting the regional KPI by `9.4–10.4` days per 100 admissions (`183.3–182.3`). However, both bounds fall short of WP1's `65%` H1 goal, confirming public SPARCS data is insufficient on its own.
+2. **Pre-Test Refit & WP4 Ensemble Note:** Refitting on `2018+2019` improved Upper-Bound `HistGradientBoosting` AUC from `0.634` to `0.641`, matching `Random Forest` (`0.641`) on post-COVID 2023 shift (`RF` gained stability from shallower bagged trees). In WP4, testing a simple `HGB + Random Forest` average alongside an expected excess-days hurdle score on live pilot inputs is a natural upgrade.
 
-### 3.2 Risk Stratification & Descriptive Check of Hypothesis H2
+### 3.2 Compact Decile Stratification & H2 Check (Upper-Bound `HistGradientBoosting`)
 
-| 2023 Test Risk Bucket (`HistGradientBoosting`) | Stays | Prolonged Rate | Excess Days / 100 | Post-Acute Discharge % (H2) | Cum. Stay Recall | Cum. Excess-Days Share | Cum. Net Base ($/yr) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **D1 (Top 10%)** | 9,414 | **40.5%** | **456.1** | **52.5%** | 16.6% | 23.7% | +$4.04M |
-| **D2 (10–20%)** | 9,413 | 31.8% | 303.2 | 51.9% | 29.6% | 39.4% | +$6.80M |
-| **D3 (20–30% · Worklist Cutoff)** | 9,413 | 30.4% | 275.4 | 51.5% | **42.1%** | **53.7%** | **+$9.37M** |
-| D4–D7 (Middle 40%) | 37,653 | 24.7% | 171.6 | 42.4% | 82.6% | 89.3% | +$16.28M |
-| **D8–D10 (Bottom 30%)** | 28,239 | **14.1%** | **69.0** | **28.7%** | 100.0% | 100.0% | +$16.84M |
+| 2023 Test Risk Bucket | Stays | Prolonged % | Excess / 100 | Post-Acute % (H2) | Cum. Recall | Cum. Excess % | **Cum. Model Lift vs. Random** | Cum. Total Net (Base) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **D1 (Top 10%)** | 9,414 | **43.2%** | **476.3** | **55.3%** | 17.7% | 24.7% | +$2.75M | +$4.44M |
+| **D2 (10–20%)** | 9,413 | 31.8% | 302.2 | 51.8% | 30.7% | 40.4% | +$3.83M | +$7.20M |
+| **D3 (20–30% · Cutoff)** | 9,413 | 29.4% | 247.6 | 50.5% | **42.8%** | **53.2%** | **+$4.57M** | +$9.62M |
+| D4–D7 (Middle 40%) | 37,653 | 24.6% | 172.2 | 41.8% | 83.2% | 89.0% | +$4.70M | +$16.49M |
+| **D8–D10 (Bottom 30%)** | 28,239 | **13.7%** | **70.9** | **29.0%** | 100.0% | 100.0% | $0.00M | +$16.84M |
 
-Prolonged rates drop monotonically from **40.5%** (`D1`) to **14.1%** (`D8–D10`, `10.5%` in `D10`), and excess bed-days per 100 admissions are **6.6× higher** in `D1` (`456.1`) than in the bottom 30% (`69.0`). Supporting **WP1 Hypothesis H2**, **52.0%** of patients in the top-30% worklist require post-acute care (SNF, home health, rehab, or hospice) versus **28.7%** in the bottom 30%, confirming that Day-1 risk flags naturally concentrate patients needing external placement coordination.
-
----
-
-## 4. Business Translation: Confusion Matrix & Error Costs
-
-At the 30% staffing cap (`28,240` KPI flags/year ≈ `77.4/day` across 17 hospitals; total review cost `$5.65M/yr` at `$200` per flagged patient), the 2023 test confusion matrix is:
-- **True Positives (`9,664` / yr, `26.5/day`):** Prolonged stays caught on Day 1 for early discharge planning.
-- **False Positives (`18,576` / yr, `50.9/day`):** Early nurse review (`$200` staff time, zero clinical harm) on patients who discharge on time.
-- **False Negatives (`13,280` / yr, `36.4/day`):** Prolonged stays outside the top-30% cap that receive standard discharge planning.
-- **True Negatives (`52,612` / yr, `144.1/day`):** Routine stays appropriately left unflagged.
-
-Using WP1's verified 2023 unit economics (`$375/day` variable cash saved; `$2,359/day` contribution margin when a freed bed is refilled):
-
-| WP1 Economic Scenario | Assumptions (Saved, Refill) | FP Cost | Missed FN Gross Value | FN / FP Ratio | Break-Even Precision (`p*`) | Selected HGB Net Value ($/yr) | Lift vs. Random 30% |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Cash-Only** | 1.0 d, 0% refill | $200 | $375 | 1.9× | 53.3% | **-$2.02M** | +$1.04M |
-| **Conservative** | 0.5 d, 25% refill | $200 | $482 | 2.4× | 41.5% | **-$0.99M** | +$1.34M |
-| **Base (Planning Case)** | **1.0 d, 50% refill** | **$200** | **$1,554** | **7.8×** | **12.9%** | **+$9.37M** | **+$4.32M** |
-| **Optimistic** | 1.5 d, 75% refill | $200 | $3,216 | 16.1× | 6.2% | **+$25.43M** | +$8.94M |
-
-**Decision-owner takeaway:** Under Base hospital occupancy (`50%` bed refill), missing a prolonged stay (`$1,554`) costs **7.8× more** than a false alarm (`$200`), putting break-even precision at just `12.9%` — well below our realized `34.2%`. Because Deciles 1–9 all exceed `12.9%`, the 30% cutoff is a **case-manager staffing cap**, not a profit peak. Conversely, if freed beds go unfilled (`Cash-Only`) or savings are half a day with low refill (`Conservative`), `34.2%` precision falls short of the `41.5%–53.3%` break-even threshold, meaning deployment must target high-occupancy hubs first and lift precision above `42%` using WP2's EHR features.
+Supporting **WP1 Hypothesis H2**, **52.5%** of patients in the top-30% worklist require post-acute care (`D1–D3`) vs. **29.0%** in `D8–D10`. Note also that cumulative Base *total* value climbs all the way to **`+$16.84M` at 100% flagged**, showing why headline ROI depends heavily on WP1's bed-refill assumptions rather than model targeting alone.
 
 ---
 
-## 5. Explainability & Fairness (Task 6)
+## 4. Business Translation: Confusion Matrix & Incremental Model Lift
 
-### 5.1 Global Drivers (True Grouped Permutation Importance)
-Jointly permuting all columns within each clinical concept across `20,000` unseen 2023 test stays (`5` repeats) shows what drives `HistGradientBoosting`:
+At the `30%` staffing cap (`28,240` KPI flags/yr ≈ `77.4/day` across 45 staff; `$5.65M/yr` at `$200/flag`), the Upper-Bound confusion matrix yields **`9,824` TP**, **`18,416` FP**, **`13,120` FN**, and **`52,772` TN** (Lower Bound: `8,892` TP, `19,348` FP, `14,052` FN).
+- A **False Positive (`$200`)** costs ~3 hours of nurse review with zero clinical harm.
+- A **False Negative** in the Base case forfeits **`$1,554`** gross (`$375/d` cash + `50% × $2,359/d` refilled capacity) — **7.8× costlier than FP** (`p* = 12.9%`).
 
-| Clinical Feature Group | Grouped `ΔAUC` | Share of Signal | Clinical & Operational Meaning |
-| :--- | :---: | :---: | :--- |
-| **Provisional Diagnosis & Severity** (`DRG, Sev, P75, MDC, Med/Surg`) | 0.0727 | **41.8%** | Complex surgical/organ-failure stays require longer recovery and post-acute rehab. |
-| **Arrival Channel** (`Admission Type, ED Indicator`) | 0.0376 | **21.6%** | Unplanned ED admissions lack pre-arranged home care compared to elective surgery. |
-| **Hospital Identity** (`permanent_facility_id`) | 0.0339 | **19.5%** | **Confirms WP1 H3:** Nearly one-fifth of risk comes from hospital discharge processes and local SNF bottlenecks, independent of diagnosis, age, and payer. |
-| **Patient Age Group** (`age_group`) | 0.0136 | **7.8%** | Older patients (`70+`) face higher functional care needs at discharge. |
-| **Insurance / Payer** (`payment_typology_1`) | 0.0117 | **6.7%** | Medicare/Medicaid authorization rules delay external facility placement. |
-| **3-Digit ZIP & Sex** (`zip, is_missing_zip, gender`) | 0.0044 | **2.5%** | Minor geographic and demographic adjustment. |
+| WP1 Scenario (Saved, Refill) | Break-Even `p*` | Random 30% Net | **Lower Bound Lift (Total Net)** | **Upper Bound Lift (Total Net)** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Cash-Only** (`1.0d, 0%`) | 53.3% | -$3.07M | **+$0.75M** *(Tot -$2.31M)* | **+$1.10M** *(Tot -$1.96M)* |
+| **Conservative** (`0.5d, 25%`) | 41.5% | -$2.33M | **+$0.97M** *(Tot -$1.36M)* | **+$1.42M** *(Tot -$0.91M)* |
+| **Base Case** (`1.0d, 50%`) | **12.9%** | +$5.05M | **+$3.12M** *(Tot +$8.17M)* | **+$4.57M** *(Tot +$9.62M)* |
+| **Optimistic** (`1.5d, 75%`) | 6.2% | +$16.49M | **+$6.46M** *(Tot +$22.95M)* | **+$9.46M** *(Tot +$25.95M)* |
 
-### 5.2 Individual Patient Explanations (Exact Grouped Shapley Values)
-To let nurses trust or challenge any morning alert, we compute exact grouped Shapley contributions (`2^6 = 64` coalitions against 2018 training admissions, `19.1%` baseline risk) so contributions add up to the exact predicted probability:
-- **Flagged High-Risk Patient (`64.7%` predicted risk — Top Decile):** Age `70 or Older`, `Emergency` via ED, `Medicare`, admitted to **Strong Memorial Hospital** with `DRG 231` (*Major Large Bowel Procedures*, `Severity 3`). Shifts from `19.1%` baseline: **`+34.7 pp`** Diagnosis & Severity, **`+5.0 pp`** Emergency ED Arrival, **`+3.7 pp`** Strong Memorial hub effect, **`+1.6 pp`** Medicare, **`+1.5 pp`** Age 70+, **`-0.9 pp`** ZIP/Sex (`= 64.7%`). *Actual outcome:* stayed **35 days** (`P75 = 9d` → **26 excess days**), discharged to **Skilled Nursing Home**.
-- **Unflagged Low-Risk Patient (`4.2%` predicted risk — Bottom Decile):** Age `30 to 49`, `Elective`, `Private Health Insurance`, admitted to **Nicholas H. Noyes Memorial Hospital** with `DRG 519` (*Uterine & Adnexa Procedures*, `Severity 1`). Shifts from `19.1%` baseline: **`-8.5 pp`** Diagnosis & Severity, **`-3.5 pp`** Elective arrival, **`-1.2 pp`** Private Insurance, **`-1.1 pp`** Age 30–49, **`-0.7 pp`** community hospital, **`-0.0 pp`** ZIP/Sex (`= 4.2%`). *Actual outcome:* stayed **1 day** (`P75 = 3d` → **0 excess days**), discharged to **Home or Self Care**.
+**Takeaway:** Under Cash-Only or Conservative assumptions, flagging at `31.5%–34.8%` precision loses money overall (`-$0.91M` to `-$2.31M/yr`) because precision sits below `41.5%–53.3%` break-even. Under Base economics, the model contributes **`+$3.12M–$4.57M/yr`** in true incremental lift on top of `+$5.05M/yr` from random 30% flagging.
 
-### 5.3 Post-Hoc Fairness Check
-`race` and `ethnicity` are excluded from model training and audited afterward on 2023 test stays. Because Black/African American patients face higher baseline prolonged rates (`28.0%` vs. `23.8%` White; `287.6` vs. `174.6` excess days/100), the model flags `35.7%` of Black stays and catches **`47.2%`** of their prolonged stays (vs. `28.9%` flagged and `40.8%` recall for White), confirming zero racial under-serving. Across payers, `Medicaid` patients have high excess days (`212.1/100`) but lower recall (`38.4%`) than `Medicare` (`45.5%`) because half of adult Medicaid patients are under age 50; adding WP2's `open_snf_beds_nearby` (specifically Medicaid-accepting SNF beds) directly targets this gap in WP4.
+---
+
+## 5. Explainability & Descriptive Subgroup Check (Task 6)
+
+Jointly permuting all columns within each clinical group across `20,000` unseen 2023 test stays (`5` repeats) on Upper-Bound `HistGradientBoosting`:
+- **`Discharge-Coded DRG & Severity (Proxy)` (`ΔAUC 0.0849`, `42.8%`)** — dominates because post-exit SPARCS codes capture severe complications, motivating our `0.601–0.641` interval.
+- **`Arrival Channel (ED / Admission Type)` (`0.0441`, `22.2%`)** — unplanned ED admissions arrive without pre-scheduled care.
+- **`Hospital Identity (Site / Process Effect)` (`0.0366`, `18.4%`)** — **consistent with H3**, though this reflects *both* hospital discharge/SNF bottlenecks and unmeasured tertiary complexity at hubs like Strong Memorial beyond DRG/severity cells.
+- **`Patient Age Group` (`9.5%`)**, **`Insurance / Payer` (`5.0%`)**, and **`3-Digit ZIP & Sex` (`2.1%`)**.
+
+Exact grouped Shapley values (`2^6 = 64` coalitions vs. the `19.2%` baseline risk on `2018+2019` arrivals) decompose single patients additively:
+- **Flagged (`50.6%` risk):** `70 or Older`, `Emergency` ED, `Medicare`, Strong Memorial, `DRG 310` (*Vertebral/Spinal Procedures*, `Sev 3`): `+13.5 pp` DRG/Sev, `+5.8 pp` ED arrival, `+4.4 pp` ZIP/Sex, `+3.5 pp` Hospital Site, `+2.2 pp` Medicare, `+2.0 pp` Age `70+` (`= 50.6%`; stayed **30d** vs. `11d` P75 → **Skilled Nursing Home**).
+- **Unflagged (`2.4%` risk):** `30 to 49`, `Elective`, `Private Health Insurance`, Noyes Memorial, `DRG 519` (*Uterine Procedures*, `Sev 1`): `-10.7 pp` Elective arrival, `-2.2 pp` Age, `-1.4 pp` DRG/Sev, `-1.3 pp` Hospital Site, `-0.9 pp` Payer, `-0.3 pp` ZIP/Sex (`= 2.4%`; stayed **1d** vs. `3d` P75 → **Home**).
+
+**Descriptive Subgroup Check (`race`/`ethnicity` excluded from training):** Because Black patients show higher baseline prolonged rates (`28.0%` vs. `23.8%` White; `287.6` vs. `174.6` excess days/100), they receive higher flag rates (`35.7%` vs. `28.9%`) and recall (`47.2%` vs. `41.7%`; Other Race `44.7%`), showing **no descriptive sign of racial under-flagging**. Across payers, `Medicaid` has higher excess days (`212.1/100`) than `Medicare` (`205.1/100`) but lower recall (`38.7%` vs. `45.3%`) because `50.0%` of adult Medicaid patients are under 50; adding WP2's `open_snf_beds_nearby` (Medicaid-accepting beds) addresses this in WP4.
 
 ---
 
 ## 6. Scalability & Day-to-Day Operation (Task 7)
 
-Measured on a single standard CPU (no GPU) using exact WP2 volumes (`99,880/yr ≈ 275/day` for Finger Lakes; `1,471,788/yr ≈ 4,030/day` for all ~200 NY State hospitals):
+Measured end-to-end on one standard CPU (no GPU) at exact WP2 volumes:
 
-| Workload | Finger Lakes (17 Hospitals) | All NY State (~200 Hospitals, 15×) | Operational Fit with WP2 |
+| Workload | Finger Lakes (17 Hospitals) | All NY State (~200 Hospitals, 15×) | Fit with WP2 Architecture |
 | :--- | :---: | :---: | :--- |
-| **Annual Retraining** | 111,559 rows → **3.66 s** | 1,471,788 rows → **83.7 s** (`841 MB` RAM) | Structured model fits on one container; WP2's serverless **PySpark** tier handles multi-year historical backfills and raw clinical-note processing. |
-| **06:30 AM Batch Scoring** *(encode + score)* | 275 stays → **11.8 ms** | 4,030 stays → **31.8 ms** | Completes well inside WP2's 06:30–07:00 AM batch SLA. |
-| **07:00 AM User Concurrency** | ~45 case managers | ~600 case managers | Scores are pre-written at 06:30 AM to on-prem PostgreSQL (`FCT_DAY1_WORKLIST`), serving morning clicks via B-Tree index in **<15 ms** without live model calls. |
+| **Pre-Test / Annual Retrain** | 223,694 stays → **6.60 s** | 1,471,788 stays → **96.2 s** (`841 MB` RAM) | Fits one CPU container; WP2's **PySpark** handles multi-year notes and backfills. |
+| **06:30 AM Scoring** *(encode + score)* | 275 stays/day → **17.5 ms** | 4,030 stays/day → **51.8 ms** | Completes inside WP2's 06:30–07:00 AM SLA. |
+| **07:00 AM Users** | ~45 case managers | ~600 case managers | Pre-written to PostgreSQL (`FCT_DAY1_WORKLIST`); **<15 ms** reads, zero live model calls. |
 
-**Monitoring & Retraining Cadence:** Because top-30% daily ranking selects a fixed morning quota per hospital, case-manager workload remains stable even when baseline prolonged rates shift (as between 2019's `18.3%` and 2023's `24.4%`). In production, WP2's `dbt` gates check Day-1 completeness before 06:30 AM, monthly jobs track realized KPI, precision/recall, and race/Medicaid parity in `FCT_COMPLETED_STAY`, and the model retrains annually against the frozen 2017 `DIM_DRG_RULER`.
+WP2 `dbt` gates check daily completeness before scoring; monthly `FCT_COMPLETED_STAY` audits track KPI, precision/recall, and subgroup parity ahead of annual retraining against the frozen 2017 `DIM_DRG_RULER`.
 
 ---
 
-## 7. Uncertainty, Recommendation & Decision-Owner Q&A (Task 8)
+## 7. Uncertainty, Recommendation (`IMPROVE`) & Owner Q&A (Task 8)
 
-### 7.1 Statistical vs. Economic Uncertainty
-- **Statistical Uncertainty (200-Resample Bootstrap 95% CI on Selected `HistGradientBoosting`):** AUC **`0.629–0.637`**, Recall@30% **`41.5%–42.7%`**, Precision@30% **`33.7%–34.8%`**, Post-KPI **`182.3–182.7`**, and Base Net Value **`$9.13M–$9.62M/yr`**.
-- **Economic & Data Uncertainty:** Across WP1's four operational scenarios, net value spans **`-$2.02M` (Cash-Only)**, **`-$0.99M` (Conservative)**, **`+$9.37M` (Base)**, and **`+$25.43M` (Optimistic)** — showing that bed-refill rate and realized days saved (**H4**) outweigh statistical sampling error (`±$0.25M`) by more than 50×.
+### 7.1 Three Sources of Uncertainty (Without Misleading Dollar CIs)
+- **1. Economic Execution (Largest):** Total Base program net depends heavily on realized days saved and bed refill (`-$2.31M` Cash-Only vs. `+$25.95M` Optimistic), which require prospective pilot testing (**H4**).
+- **2. Day-1 Diagnosis Proxy Gap:** Real-time EDIS diagnoses will land between **Lower Bound (`0.601` AUC, `+$3.12M` Base lift)** and **Upper Bound (`0.641` AUC, `+$4.57M` Base lift)**.
+- **3. Statistical Sampling Noise (Negligible):** 200-resample bootstrap 95% CIs on AUC are tiny — **`0.597–0.606`** (Lower Bound) and **`0.636–0.645`** (Upper Bound; Recall `42.2%–43.3%`). We intentionally do not attach a statistical 95% CI to dollar projections so clinical and economic uncertainty is never understated.
 
-### 7.2 Recommendation: **`IMPROVE`** (Controlled 4-Hospital Rochester Pilot)
-We recommend **`IMPROVE`** — specifically launching a gated **90-day pilot in the 4 Rochester hub hospitals** (Strong Memorial, Rochester General, Unity, Highland), which represent **76.2% of regional stays (`71,754`)**, **89.3% of excess bed-days (`162,018`)**, and **+$7.51M/year** in Base net value (`35.3%` precision, `40.3%` recall):
-1. **Days 1–30 (Silent Shadow & WP2 Feature Integration):** Run the 06:30 AM job silently in the 4 Rochester hubs while wiring live EDIS provisional diagnoses, on-premise nursing-note flags (`lives_alone_flag`, `prior_nursing_home_flag`), and `open_snf_beds_nearby`. *Gate:* 07:00 AM SLA `>= 99%` and shadow AUC `>= 0.68`.
-2. **Days 31–90 (Controlled Ward Pilot vs. Matched Wards):** Display the 07:00 AM worklist and top-3 Shapley reason codes on intervention wards while holding matched wards as controls to measure **H4** directly.
-3. **Day-90 Go/No-Go Gate for 17-Hospital Rollout:** Scale system-wide only if case-manager Day-1 uptake is **`>= 75%`**, precision reaches **`>= 42%`** (clearing Conservative break-even), realized savings reach **`>= 0.5` bed-days per caught stay** with **`>= 40%` bed refill**, and Medicaid/race recall shows no subgroup under-serving.
+### 7.2 Recommendation: **`IMPROVE`** (Controlled 90-Day Pilot in 4 Rochester Hubs)
+Because **WP1 Hypothesis H1 (`65%`) is not met (`38.8%–42.8%`)** and SPARCS lacks live ED diagnoses and WP2 social/SNF features, we recommend **`IMPROVE`** via a gated **90-day pilot in the 4 Rochester hub hospitals** (Strong Memorial, Rochester General, Unity, Highland = `76.2%` of stays, `89.3%` of excess bed-days, **`+$2.06M–$3.31M/yr` pure model lift** / `+$6.56M–$7.81M/yr` Base total):
+1. **Days 1–30 (Silent Shadow):** Wire real 06:00 AM EDIS working diagnoses, on-prem `lives_alone_flag` and `prior_nursing_home_flag`, and `open_snf_beds_nearby` (`SLA >= 99%`, shadow `AUC >= 0.68`).
+2. **Days 31–90 (Controlled Wards):** Deploy the 07:00 AM worklist with additive Shapley reason codes on intervention wards vs. matched control wards to measure realized days saved (**H4**).
+3. **Day-90 Rollout Gate:** Scale to all 17 sites only if case-manager Day-1 uptake **`>= 75%`**, precision **`>= 42%`**, realized savings **`>= 0.5` days/TP** with **`>= 40%` bed refill**, and no subgroup under-flagging.
 
 ### 7.3 Direct Answers to the Decision Owner's Three Questions
-1. **What impact, profit, and risks can I expect?** Catching `42.1%` of prolonged stays (`53.7%` of excess bed-days) cuts the regional KPI from `192.8` to `182.5` per 100 stays and returns **+$9.37M/year** in the Base case (`+$7.51M/year` in the 4 Rochester hubs alone, vs. `~$10k/year` cloud cost). The primary risk is low bed refill: if freed beds remain empty (`Cash-Only`), the `$5.65M/yr` nurse review cost exceeds direct variable savings (`-$2.02M/yr`).
-2. **How was it validated, and how often is it wrong?** Validated strictly out-of-time (`2018` Train → `2019` Validation → unseen `2023` Test) with zero post-discharge leakage. At the 30% worklist cap, `34.2%` of flags are true prolonged stays (`65.8%` false alarms costing `$200` each with zero patient harm) and `57.9%` of prolonged stays fall outside the 30% cap — profitable in the Base case because a missed delay (`$1,554`) costs `7.8×` a false alarm (`p* = 12.9%`).
-3. **Why does it decide this, in my use-case logic?** Predictions follow clinical discharge logic: **Diagnosis & Severity (`41.8%`)**, **Unplanned ED Arrival (`21.6%`)**, **Hospital Process Identity (`19.5%`, confirming H3)**, **Age (`7.8%`)**, and **Payer (`6.7%`)**, with each 07:00 AM patient row displaying its exact additive percentage-point drivers so clinicians can verify or override every alert.
+1. **What impact, profit, and risks can I expect?** Expect **`+$3.12M–$4.57M/yr`** in pure model targeting lift above random 30% flagging in the Base case (`1.0d` saved, `50%` refill), cutting the KPI from `192.8` to `183.3–182.3` (`vs. 176.9` target). Main risks: if freed beds go unfilled (`Cash-Only`), total program net loses `-$1.96M` to `-$2.31M/yr`, and H1 (`65%`) is not met without WP2's EHR and SNF feeds.
+2. **How was it validated, and how often is it wrong?** Validated chronologically (`2018 -> 2019` selection, `2018+2019` refit -> unseen `2023` Test) plus a Lower-Bound zero-diagnosis check (`0.601–0.641` AUC). At 30% capacity, `31.5%–34.8%` of flags are true overstays (`65.2%–68.5%` are `$200` low-harm false alarms), while `57.2%–61.2%` of overstays sit outside the 30% nurse cap.
+3. **Why does it decide this, in my use-case logic?** Risk follows discharge-coded DRG/Severity (`42.8%`), unplanned ED arrival (`22.2%`), hospital site (`18.4%`, consistent with H3 alongside unmeasured hub complexity), age (`9.5%`), and payer (`5.0%`), surfaced on screen as exact additive percentage-point Shapley shifts.

@@ -1,874 +1,1098 @@
-#!/usr/bin/env python3
 """
-Generates WP3/WP3 – Data Science Modeling.pptx (editable PowerPoint via python-pptx)
-and WP3/WP3 – Data Science Modeling.pdf (synchronized vector + chart PDF export)
-from verified WP3/results/wp3_metrics.json and WP3/figures/*.png.
-Exact 10 slides aligned 100% with WP3_Master_Technical_Document.md, WP1, and WP2.
+Build WP3 executive slide deck in both PPTX and PDF formats using the exact
+WP1/WP2 editorial Cream-and-Navy visual language, synchronized 100% with
+WP3/results/wp3_metrics.json, WP3/figures/chart1..6.png, and
+WP3/WP3_Presentation_Notes.md.
 """
 
-import json
-import textwrap
 from pathlib import Path
-
+import json
+import re
+import textwrap
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.image as mpimg
+import matplotlib.patches as patches
 from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.patches import FancyBboxPatch, Rectangle
+from matplotlib.image import imread
 
 from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.enum.shapes import MSO_SHAPE
 
-WP3_DIR = Path(__file__).resolve().parent
+WP3_DIR = Path("/Users/andreabrugnera/Documents/Andrea/UPM/Data Analysis/data-analysis-project/WP3")
 FIG_DIR = WP3_DIR / "figures"
-RES_PATH = WP3_DIR / "results" / "wp3_metrics.json"
+METRICS_PATH = WP3_DIR / "results" / "wp3_metrics.json"
+NOTES_PATH = WP3_DIR / "WP3_Presentation_Notes.md"
 OUT_PPTX = WP3_DIR / "WP3 – Data Science Modeling.pptx"
 OUT_PDF = WP3_DIR / "WP3 – Data Science Modeling.pdf"
-
-R = json.loads(RES_PATH.read_text())
 
 SLIDE_W = 13.333333
 SLIDE_H = 7.50
 
-# WP1 / WP2 Color Palette
-NAVY       = "16253D"
-NAVY_CARD  = "1E314F"
-NAVY_LINE  = "3A4B66"
-CREAM_BG   = "F5F3EE"
-CARD_BG    = "FCFBF8"
+# Exact WP1/WP2 palette
+NAVY = "16253D"
+NAVY_CARD = "1E314F"
+NAVY_LINE = "3A4B66"
+CREAM_BG = "F5F3EE"
+CARD_BG = "FCFBF8"
 MUTED_CARD = "ECE9E1"
-BORDER     = "DDD8CC"
-BORDER_DK  = "C4C2BE"
-TERRA      = "B8462B"
-TERRA_LT   = "F9EBE6"
-PEACH      = "F0A47E"
-BLUE       = "2D6A93"
-BLUE_LT    = "E9F0F5"
-GREEN      = "1E6B45"
-GREEN_BG   = "E6F2EC"
-AMBER      = "94580A"
-AMBER_BG   = "FBF2E3"
-SLATE      = "3C4757"
-MUTED      = "6B7482"
-LIGHT_TXT  = "CADCFC"
+BORDER = "DDD8CC"
+BORDER_DK = "C4C2BE"
+TERRA = "B8462B"
+TERRA_LT = "F9EBE6"
+PEACH = "F0A47E"
+BLUE = "2D6A93"
+BLUE_LT = "E9F0F5"
+GREEN = "1E6B45"
+GREEN_BG = "E6F2EC"
+AMBER = "94580A"
+AMBER_BG = "FBF2E3"
+SLATE = "3C4757"
+MUTED = "6B7482"
+LIGHT_TXT = "CADCFC"
 
+FONT_SANS = "Calibri"
 FONT_SERIF = "Georgia"
-FONT_SANS  = "Calibri"
 
 
-def rgb(hex_str: str) -> RGBColor:
-    h = hex_str.lstrip("#")
-    return RGBColor(int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+def hex_to_rgb(hex_str: str) -> RGBColor:
+    return RGBColor(int(hex_str[0:2], 16), int(hex_str[2:4], 16), int(hex_str[4:6], 16))
+
+
+def hex_to_mpl(hex_str: str) -> str:
+    return "#" + hex_str
+
+
+def parse_speaker_notes(notes_path: Path) -> dict[int, str]:
+    text = notes_path.read_text(encoding="utf-8")
+    sections = re.split(r"^## Slide (\d+)\s+—", text, flags=re.MULTILINE)
+    notes = {}
+    for i in range(1, len(sections), 2):
+        num = int(sections[i])
+        body = sections[i + 1].strip()
+        lines = body.splitlines()
+        title_line = lines[0].strip() if lines else ""
+        rest = "\n".join(lines[1:]).strip()
+        rest = rest.replace("**", "")
+        notes[num] = f"Slide {num} — {title_line}\n\n{rest}"
+    return notes
+
+
+class DualDeck:
+    def __init__(self):
+        self.prs = Presentation()
+        self.prs.slide_width = Inches(SLIDE_W)
+        self.prs.slide_height = Inches(SLIDE_H)
+        self.blank_layout = self.prs.slide_layouts[6]
+        self.pdf = PdfPages(OUT_PDF)
+
+    def new_slide(self, slide_num: int, bg_color: str = CREAM_BG, notes: str = "") -> "DualSlide":
+        return DualSlide(self, slide_num, bg_color=bg_color, notes=notes)
+
+    def close(self):
+        self.prs.save(OUT_PPTX)
+        self.pdf.close()
 
 
 class DualSlide:
-    """Records vector primitives to render identically to python-pptx and Matplotlib PDF."""
-
-    def __init__(self, slide_num: int, bg_color: str = CREAM_BG, notes: str = ""):
+    def __init__(self, deck: DualDeck, slide_num: int, bg_color: str = CREAM_BG, notes: str = ""):
+        self.deck = deck
         self.slide_num = slide_num
         self.bg_color = bg_color
-        self.notes = notes
-        self.items = []
+        self.is_dark = bg_color == NAVY
+
+        self.ppt_slide = deck.prs.slides.add_slide(deck.blank_layout)
+        bg = self.ppt_slide.background
+        fill = bg.fill
+        fill.solid()
+        fill.fore_color.rgb = hex_to_rgb(bg_color)
+        if notes:
+            notes_slide = self.ppt_slide.notes_slide
+            notes_slide.notes_text_frame.text = notes
+
+        self.fig = plt.figure(figsize=(SLIDE_W, SLIDE_H), dpi=150)
+        self.ax = self.fig.add_axes([0, 0, 1, 1])
+        self.ax.set_xlim(0, SLIDE_W)
+        self.ax.set_ylim(SLIDE_H, 0)
+        self.ax.axis("off")
+        self.fig.patch.set_facecolor(hex_to_mpl(bg_color))
+        self.ax.set_facecolor(hex_to_mpl(bg_color))
+
+    def finish(self):
+        self.deck.pdf.savefig(self.fig, facecolor=self.fig.get_facecolor())
+        plt.close(self.fig)
 
     def add_rect(self, x, y, w, h, fill=CARD_BG, border=BORDER, border_w=0.8, rounded=True):
-        self.items.append({
-            "kind": "rect", "x": x, "y": y, "w": w, "h": h,
-            "fill": fill, "border": border, "border_w": border_w, "rounded": rounded,
-        })
-
-    def add_line(self, x1, y1, x2, y2, color=BORDER, width=1.0):
-        self.items.append({
-            "kind": "line", "x1": x1, "y1": y1, "x2": x2, "y2": y2, "color": color, "width": width,
-        })
-
-    def add_text(self, x, y, w, h, paragraphs, align="l", valign="t", line_mult=1.16):
-        norm = []
-        for p in paragraphs:
-            if isinstance(p, tuple):
-                norm.append([self._run(p)])
-            elif isinstance(p, list):
-                norm.append([self._run(r) if isinstance(r, tuple) else r for r in p])
-        self.items.append({
-            "kind": "text", "x": x, "y": y, "w": w, "h": h,
-            "paragraphs": norm, "align": align, "valign": valign, "line_mult": line_mult,
-        })
-
-    @staticmethod
-    def _run(t):
-        return {
-            "text": t[0],
-            "size": t[1] if len(t) > 1 else 10.5,
-            "bold": t[2] if len(t) > 2 else False,
-            "color": t[3] if len(t) > 3 else SLATE,
-            "font": t[4] if len(t) > 4 else FONT_SANS,
-        }
-
-    def add_card(self, x, y, w, h, title, body_paras, accent=NAVY, fill=CARD_BG, border=BORDER, title_color=None, pad=0.15):
-        self.add_rect(x, y, w, h, fill=fill, border=border, border_w=0.9, rounded=True)
-        self.add_rect(x, y, w, 0.06, fill=accent, border=None, border_w=0, rounded=False)
-        tc = title_color or (NAVY if fill != NAVY else PEACH)
-        self.add_text(x + pad, y + 0.12, w - 2 * pad, 0.28, [(title, 10.6, True, tc, FONT_SANS)])
-        self.add_text(x + pad, y + 0.41, w - 2 * pad, h - 0.49, body_paras, line_mult=1.18)
-
-    def add_stat_card(self, x, y, w, h, stat_text, label_text, sub_text="", fill=NAVY, stat_color=PEACH, label_color=CARD_BG):
-        self.add_rect(x, y, w, h, fill=fill, border=None, border_w=0, rounded=True)
-        is_dark = fill in (NAVY, NAVY_CARD, BLUE, TERRA, GREEN)
-        self.add_text(x + 0.16, y + 0.12, w - 0.32, 0.54, [(stat_text, 25.0, True, stat_color, FONT_SERIF)], valign="m")
-        self.add_text(x + 0.16, y + 0.70, w - 0.32, 0.30, [(label_text, 10.6, True, label_color if is_dark else NAVY, FONT_SANS)])
-        if sub_text:
-            self.add_text(x + 0.16, y + 1.06, w - 0.32, h - 1.12, [(sub_text, 9.5, False, LIGHT_TXT if is_dark else SLATE, FONT_SANS)], line_mult=1.16)
-
-    def add_table(self, x, y, col_widths, row_heights, rows, font_size=9.2, header_bg=NAVY, header_fg=CARD_BG, cell_fills=None, cell_colors=None, alignments=None):
-        self.items.append({
-            "kind": "table", "x": x, "y": y, "col_widths": col_widths, "row_heights": row_heights,
-            "rows": rows, "font_size": font_size, "header_bg": header_bg, "header_fg": header_fg,
-            "cell_fills": cell_fills or {}, "cell_colors": cell_colors or {}, "alignments": alignments or [],
-        })
-
-    def add_image(self, x, y, w, h, img_path):
-        self.items.append({"kind": "image", "x": x, "y": y, "w": w, "h": h, "path": str(img_path)})
-
-    def add_header(self, kicker: str, title: str, subtitle: str = ""):
-        self.add_text(0.65, 0.32, 12.03, 0.22, [(kicker, 10.0, True, TERRA, FONT_SANS)])
-        self.add_text(0.65, 0.54, 12.03, 0.42, [(title, 18.0, True, NAVY, FONT_SERIF)])
-        if subtitle:
-            self.add_text(0.65, 0.98, 12.03, 0.26, [(subtitle, 10.5, False, SLATE, FONT_SANS)])
-        self.add_line(0.65, 1.28, 12.68, 1.28, color=BORDER, width=0.9)
-
-    def add_footer(self, source_note: str):
-        self.add_line(0.65, 6.96, 12.68, 6.96, color=BORDER, width=0.7)
-        self.add_text(0.65, 7.03, 11.20, 0.24, [(source_note, 8.8, False, MUTED, FONT_SANS)])
-        self.add_text(12.00, 7.03, 0.68, 0.24, [(str(self.slide_num), 10.2, True, MUTED, FONT_SANS)], align="r")
-
-    def write_to_pptx(self, prs: Presentation, blank_layout):
-        slide = prs.slides.add_slide(blank_layout)
-        bg = slide.background.fill
-        bg.solid()
-        bg.fore_color.rgb = rgb(self.bg_color)
-
-        for it in self.items:
-            kind = it["kind"]
-            if kind == "rect":
-                st = MSO_SHAPE.ROUNDED_RECTANGLE if it["rounded"] else MSO_SHAPE.RECTANGLE
-                shp = slide.shapes.add_shape(st, Inches(it["x"]), Inches(it["y"]), Inches(it["w"]), Inches(it["h"]))
-                if it["rounded"] and len(shp.adjustments) > 0:
-                    shp.adjustments[0] = 0.04
-                if it["fill"]:
-                    shp.fill.solid()
-                    shp.fill.fore_color.rgb = rgb(it["fill"])
-                else:
-                    shp.fill.background()
-                if it["border"] and it["border_w"] > 0:
-                    shp.line.color.rgb = rgb(it["border"])
-                    shp.line.width = Pt(it["border_w"])
-                else:
-                    shp.line.fill.background()
-
-            elif kind == "line":
-                shp = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(it["x1"]), Inches(it["y1"]), Inches(max(0.01, it["x2"] - it["x1"])), Pt(it["width"]))
-                shp.fill.solid()
-                shp.fill.fore_color.rgb = rgb(it["color"])
-                shp.line.fill.background()
-
-            elif kind == "text":
-                tb = slide.shapes.add_textbox(Inches(it["x"]), Inches(it["y"]), Inches(it["w"]), Inches(it["h"]))
-                tf = tb.text_frame
-                tf.word_wrap = True
-                tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
-                tf.vertical_anchor = {"t": MSO_ANCHOR.TOP, "m": MSO_ANCHOR.MIDDLE, "b": MSO_ANCHOR.BOTTOM}[it["valign"]]
-                for p_idx, p_runs in enumerate(it["paragraphs"]):
-                    p = tf.paragraphs[0] if p_idx == 0 else tf.add_paragraph()
-                    p.alignment = {"l": PP_ALIGN.LEFT, "c": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[it["align"]]
-                    p.line_spacing = it["line_mult"]
-                    for r_dict in p_runs:
-                        r = p.add_run()
-                        r.text = r_dict["text"]
-                        r.font.size = Pt(r_dict["size"])
-                        r.font.bold = r_dict["bold"]
-                        r.font.color.rgb = rgb(r_dict["color"])
-                        r.font.name = r_dict["font"]
-
-            elif kind == "image":
-                slide.shapes.add_picture(it["path"], Inches(it["x"]), Inches(it["y"]), width=Inches(it["w"]), height=Inches(it["h"]))
-
-            elif kind == "table":
-                n_r = len(it["rows"])
-                n_c = len(it["col_widths"])
-                tbl_shape = slide.shapes.add_table(n_r, n_c, Inches(it["x"]), Inches(it["y"]), Inches(sum(it["col_widths"])), Inches(sum(it["row_heights"])))
-                tbl = tbl_shape.table
-                for ci, cw in enumerate(it["col_widths"]):
-                    tbl.columns[ci].width = Inches(cw)
-                for ri, rh in enumerate(it["row_heights"]):
-                    tbl.rows[ri].height = Inches(rh)
-                for ri, row in enumerate(it["rows"]):
-                    is_hdr = (ri == 0)
-                    for ci, val in enumerate(row):
-                        cell = tbl.cell(ri, ci)
-                        bg_hex = it["cell_fills"].get((ri, ci), it["header_bg"] if is_hdr else (CARD_BG if ri % 2 == 1 else "F2EFE7"))
-                        fg_hex = it["cell_colors"].get((ri, ci), it["header_fg"] if is_hdr else (NAVY if ci == 0 else SLATE))
-                        cell.fill.solid()
-                        cell.fill.fore_color.rgb = rgb(bg_hex)
-                        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-                        cell.margin_left = Inches(0.06)
-                        cell.margin_right = Inches(0.06)
-                        cell.margin_top = Inches(0.02)
-                        cell.margin_bottom = Inches(0.02)
-                        p = cell.text_frame.paragraphs[0]
-                        al = it["alignments"][ci] if ci < len(it["alignments"]) else "l"
-                        p.alignment = {"l": PP_ALIGN.LEFT, "c": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[al]
-                        r = p.add_run()
-                        r.text = str(val)
-                        r.font.size = Pt(it["font_size"])
-                        r.font.bold = is_hdr or (ci == 0) or ((ri, ci) in it["cell_colors"])
-                        r.font.color.rgb = rgb(fg_hex)
-                        r.font.name = FONT_SANS
-
-        if self.notes:
-            slide.notes_slide.notes_text_frame.text = self.notes
-
-    def render_to_pdf(self, pdf: PdfPages):
-        fig = plt.figure(figsize=(SLIDE_W, SLIDE_H), dpi=150)
-        ax = fig.add_axes([0, 0, 1, 1])
-        ax.set_xlim(0, SLIDE_W)
-        ax.set_ylim(SLIDE_H, 0)
-        ax.axis("off")
-        ax.add_patch(Rectangle((0, 0), SLIDE_W, SLIDE_H, facecolor="#" + self.bg_color, edgecolor="none"))
-
-        for it in self.items:
-            kind = it["kind"]
-            if kind == "rect":
-                fc = "#" + it["fill"] if it["fill"] else "none"
-                ec = "#" + it["border"] if (it["border"] and it["border_w"] > 0) else "none"
-                lw = it["border_w"] if (it["border"] and it["border_w"] > 0) else 0
-                if it["rounded"]:
-                    patch = FancyBboxPatch((it["x"], it["y"]), it["w"], it["h"], boxstyle="round,pad=0,rounding_size=0.08", facecolor=fc, edgecolor=ec, linewidth=lw)
-                else:
-                    patch = Rectangle((it["x"], it["y"]), it["w"], it["h"], facecolor=fc, edgecolor=ec, linewidth=lw)
-                ax.add_patch(patch)
-
-            elif kind == "line":
-                ax.plot([it["x1"], it["x2"]], [it["y1"], it["y2"]], color="#" + it["color"], linewidth=it["width"])
-
-            elif kind == "image":
-                arr = mpimg.imread(it["path"])
-                ax.imshow(arr, extent=[it["x"], it["x"] + it["w"], it["y"] + it["h"], it["y"]], aspect="auto", zorder=3)
-
-            elif kind == "text":
-                self._mpl_text(ax, it)
-
-            elif kind == "table":
-                self._mpl_table(ax, it)
-
-        pdf.savefig(fig)
-        plt.close(fig)
-
-    @staticmethod
-    def _mpl_font(fn):
-        return "DejaVu Serif" if fn == FONT_SERIF else "DejaVu Sans"
-
-    def _mpl_text(self, ax, it):
-        x, y, w, h = it["x"], it["y"], it["w"], it["h"]
-        ha = {"l": "left", "c": "center", "r": "right"}[it["align"]]
-        tx = x if ha == "left" else (x + w / 2 if ha == "center" else x + w)
-
-        vis_lines = []
-        for p_runs in it["paragraphs"]:
-            full = "".join(r["text"] for r in p_runs)
-            first = p_runs[0]
-            sz = max(r["size"] for r in p_runs)
-            char_w = (sz / 72.0) * (0.64 if first["bold"] else 0.56)
-            if first["font"] == FONT_SERIF:
-                char_w *= 1.06
-            max_ch = max(10, int(w / max(0.03, char_w)))
-            for raw_l in full.split("\n"):
-                wrapped = textwrap.wrap(raw_l, width=max_ch, break_long_words=False, replace_whitespace=False) if raw_l.strip() else [""]
-                for wl in wrapped:
-                    vis_lines.append((wl, sz, first))
-
-        lhs = [(sz / 72.0) * it["line_mult"] for (_, sz, _) in vis_lines]
-        tot_h = sum(lhs)
-        if it["valign"] == "m":
-            cy = y + max(0.0, (h - tot_h) / 2.0)
-        elif it["valign"] == "b":
-            cy = y + max(0.0, h - tot_h)
+        shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE
+        shp = self.ppt_slide.shapes.add_shape(shape_type, Inches(x), Inches(y), Inches(w), Inches(h))
+        if rounded:
+            try:
+                shp.adjustments[0] = 0.03
+            except Exception:
+                pass
+        if fill is not None:
+            shp.fill.solid()
+            shp.fill.fore_color.rgb = hex_to_rgb(fill)
         else:
-            cy = y
+            shp.fill.background()
+        if border is not None and border_w > 0:
+            shp.line.color.rgb = hex_to_rgb(border)
+            shp.line.width = Pt(border_w)
+        else:
+            shp.line.fill.background()
 
-        for (wl, sz, r), lh in zip(vis_lines, lhs):
-            ax.text(
-                tx, cy + lh * 0.78, wl,
-                fontsize=sz, fontfamily=self._mpl_font(r["font"]),
-                fontweight="bold" if r["bold"] else "normal",
-                color="#" + r["color"], ha=ha, va="baseline", parse_math=False, zorder=4,
+        fc = hex_to_mpl(fill) if fill is not None else "none"
+        ec = hex_to_mpl(border) if (border is not None and border_w > 0) else "none"
+        lw = border_w if (border is not None and border_w > 0) else 0
+        if rounded:
+            box = patches.FancyBboxPatch(
+                (x, y),
+                w,
+                h,
+                boxstyle="round,pad=0,rounding_size=0.09",
+                facecolor=fc,
+                edgecolor=ec,
+                linewidth=lw,
             )
-            cy += lh
+        else:
+            box = patches.Rectangle((x, y), w, h, facecolor=fc, edgecolor=ec, linewidth=lw)
+        self.ax.add_patch(box)
 
-    def _mpl_table(self, ax, it):
-        cy = it["y"]
-        for ri, row in enumerate(it["rows"]):
-            rh = it["row_heights"][ri]
-            cx = it["x"]
-            is_hdr = (ri == 0)
-            for ci, val in enumerate(row):
-                cw = it["col_widths"][ci]
-                bg_hex = it["cell_fills"].get((ri, ci), it["header_bg"] if is_hdr else (CARD_BG if ri % 2 == 1 else "F2EFE7"))
-                fg_hex = it["cell_colors"].get((ri, ci), it["header_fg"] if is_hdr else (NAVY if ci == 0 else SLATE))
-                ax.add_patch(Rectangle((cx, cy), cw, rh, facecolor="#" + bg_hex, edgecolor="#" + BORDER_DK, linewidth=0.55, zorder=2))
-                al = it["alignments"][ci] if ci < len(it["alignments"]) else "l"
-                sub = {
-                    "x": cx + 0.06, "y": cy + 0.02, "w": cw - 0.12, "h": rh - 0.04,
-                    "paragraphs": [[{"text": str(val), "size": it["font_size"], "bold": is_hdr or (ci == 0) or ((ri, ci) in it["cell_colors"]), "color": fg_hex, "font": FONT_SANS}]],
-                    "align": al, "valign": "m", "line_mult": 1.12,
-                }
-                self._mpl_text(ax, sub)
-                cx += cw
-            cy += rh
+    def add_line(self, x1, y1, x2, y2, color=BORDER, width=0.9):
+        if abs(y2 - y1) < 1e-6:
+            self.add_rect(x1, y1, x2 - x1, 0.015, fill=color, border=None, border_w=0, rounded=False)
+        else:
+            self.add_rect(x1, y1, 0.015, y2 - y1, fill=color, border=None, border_w=0, rounded=False)
+
+    def add_text(self, x, y, w, h, paragraphs, align="l", valign="t", line_mult=1.18):
+        tb = self.ppt_slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        tf.margin_left = Inches(0.02)
+        tf.margin_right = Inches(0.02)
+        tf.margin_top = Inches(0.02)
+        tf.margin_bottom = Inches(0.02)
+        tf.vertical_anchor = {"t": MSO_ANCHOR.TOP, "m": MSO_ANCHOR.MIDDLE, "b": MSO_ANCHOR.BOTTOM}[valign]
+        al_map = {"l": PP_ALIGN.LEFT, "c": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}
+
+        for idx, p in enumerate(paragraphs):
+            txt, size, bold, col = p[:4]
+            font_name = p[4] if len(p) > 4 else FONT_SANS
+            para = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
+            para.alignment = al_map[align]
+            para.line_spacing = line_mult
+            para.space_after = Pt(size * 0.28)
+            run = para.add_run()
+            run.text = txt
+            run.font.name = font_name
+            run.font.size = Pt(size)
+            run.font.bold = bold
+            run.font.color.rgb = hex_to_rgb(col)
+
+        rendered_blocks = []
+        for p in paragraphs:
+            txt, size, bold, col = p[:4]
+            font_name = p[4] if len(p) > 4 else FONT_SANS
+            # DejaVu Sans (especially bold) is slightly wider than Calibri
+            factor = 0.59 if (bold or font_name == FONT_SERIF) else 0.54
+            char_w_in = (size * factor) / 72.0
+            chars_per_line = max(12, int((w - 0.14) / char_w_in))
+            wrapped = []
+            for raw_line in txt.split("\n"):
+                lines = textwrap.wrap(raw_line, width=chars_per_line, break_long_words=False)
+                wrapped.extend(lines if lines else [""])
+            line_h = (size * line_mult) / 72.0
+            para_gap = (size * 0.28) / 72.0
+            rendered_blocks.append((wrapped, size, bold, col, font_name, line_h, para_gap))
+
+        total_h = sum(len(b[0]) * b[5] + b[6] for b in rendered_blocks)
+        if rendered_blocks:
+            total_h -= rendered_blocks[-1][6]
+
+        if valign == "m":
+            cur_y = y + max(0.02, (h - total_h) / 2.0)
+        elif valign == "b":
+            cur_y = y + max(0.02, h - total_h - 0.02)
+        else:
+            cur_y = y + 0.02
+
+        ha = {"l": "left", "c": "center", "r": "right"}[align]
+        tx = {"l": x + 0.02, "c": x + w / 2.0, "r": x + w - 0.02}[align]
+        mpl_font = {"Calibri": "DejaVu Sans", "Georgia": "DejaVu Serif"}
+
+        for wrapped, size, bold, col, font_name, line_h, para_gap in rendered_blocks:
+            for line in wrapped:
+                self.ax.text(
+                    tx,
+                    cur_y + line_h * 0.72,
+                    line,
+                    fontsize=size * 0.92,
+                    fontweight="bold" if bold else "normal",
+                    color=hex_to_mpl(col),
+                    fontfamily=mpl_font.get(font_name, "DejaVu Sans"),
+                    ha=ha,
+                    va="baseline",
+                    parse_math=False,
+                )
+                cur_y += line_h
+            cur_y += para_gap
+
+    def add_header(self, kicker, title, subtitle=""):
+        k_col = PEACH if self.is_dark else TERRA
+        t_col = CARD_BG if self.is_dark else NAVY
+        s_col = LIGHT_TXT if self.is_dark else SLATE
+        line_col = NAVY_LINE if self.is_dark else BORDER
+
+        self.add_text(0.55, 0.20, 12.23, 0.24, [(kicker.upper(), 9.2, True, k_col)])
+        self.add_text(0.55, 0.42, 12.23, 0.44, [(title, 21.0, True, t_col, FONT_SERIF)])
+        if subtitle:
+            self.add_text(0.55, 0.88, 12.23, 0.34, [(subtitle, 10.2, False, s_col)])
+        self.add_line(0.55, 1.26, 12.78, 1.26, color=line_col, width=0.9)
+
+    def add_footer(self, source_note):
+        line_col = NAVY_LINE if self.is_dark else BORDER
+        txt_col = LIGHT_TXT if self.is_dark else MUTED
+        self.add_line(0.55, 6.96, 12.78, 6.96, color=line_col, width=0.8)
+        self.add_text(0.55, 7.03, 10.8, 0.30, [(source_note, 8.4, False, txt_col)])
+        self.add_text(11.5, 7.03, 1.28, 0.30, [(f"{self.slide_num} / 10", 8.6, True, txt_col)], align="r")
+
+    def add_card(self, x, y, w, h, title, body_paras, accent=NAVY, fill=CARD_BG, border=BORDER, title_color=None, pad=0.14):
+        self.add_rect(x, y, w, h, fill=fill, border=border, border_w=0.9, rounded=True)
+        if accent is not None:
+            self.add_rect(x, y + 0.08, 0.06, h - 0.16, fill=accent, border=None, border_w=0, rounded=False)
+        t_col = title_color if title_color else (PEACH if fill == NAVY_CARD else NAVY)
+        self.add_text(x + pad + 0.04, y + 0.11, w - 2 * pad - 0.04, 0.34, [(title, 11.4, True, t_col)])
+        self.add_text(x + pad + 0.04, y + 0.46, w - 2 * pad - 0.04, h - 0.56, body_paras, line_mult=1.18)
+
+    def add_stat_card(self, x, y, w, h, stat_text, label_text, sub_text="", fill=NAVY_CARD, stat_color=PEACH, label_color=CARD_BG, border=NAVY_LINE):
+        self.add_rect(x, y, w, h, fill=fill, border=border, border_w=0.9, rounded=True)
+        self.add_text(x + 0.14, y + 0.11, w - 0.28, 0.50, [(stat_text, 23.0, True, stat_color)], align="l")
+        self.add_text(x + 0.14, y + 0.68, w - 0.28, 0.30, [(label_text, 10.4, True, label_color)], align="l")
+        if sub_text:
+            s_col = LIGHT_TXT if fill in (NAVY, NAVY_CARD) else SLATE
+            self.add_text(x + 0.14, y + 0.99, w - 0.28, h - 1.06, [(sub_text, 9.2, False, s_col)], align="l", line_mult=1.14)
+
+    def add_table(self, x, y, col_widths, row_heights, rows, font_size=9.0, header_bg=NAVY, header_fg=CARD_BG, cell_fills=None, cell_colors=None, alignments=None):
+        total_w = sum(col_widths)
+        total_h = sum(row_heights)
+        n_rows = len(rows)
+        n_cols = len(col_widths)
+
+        tbl_shape = self.ppt_slide.shapes.add_table(n_rows, n_cols, Inches(x), Inches(y), Inches(total_w), Inches(total_h))
+        table = tbl_shape.table
+        for c_idx, cw in enumerate(col_widths):
+            table.columns[c_idx].width = Inches(cw)
+        for r_idx, rh in enumerate(row_heights):
+            table.rows[r_idx].height = Inches(rh)
+
+        al_map = {"l": PP_ALIGN.LEFT, "c": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}
+
+        for r in range(n_rows):
+            for c in range(n_cols):
+                val = str(rows[r][c])
+                align = alignments[c] if alignments else ("l" if c == 0 else "r")
+                if r == 0:
+                    bg = header_bg
+                    fg = header_fg
+                    is_bold = True
+                else:
+                    default_bg = CARD_BG if r % 2 == 1 else MUTED_CARD
+                    bg = cell_fills[r][c] if (cell_fills and cell_fills[r][c]) else default_bg
+                    fg = cell_colors[r][c] if (cell_colors and cell_colors[r][c]) else SLATE
+                    is_bold = (c == 0)
+
+                cell = table.cell(r, c)
+                cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+                cell.margin_left = Inches(0.06)
+                cell.margin_right = Inches(0.06)
+                cell.margin_top = Inches(0.02)
+                cell.margin_bottom = Inches(0.02)
+                cell.fill.solid()
+                cell.fill.fore_color.rgb = hex_to_rgb(bg)
+                p = cell.text_frame.paragraphs[0]
+                p.alignment = al_map[align]
+                run = p.add_run()
+                run.text = val
+                run.font.name = FONT_SANS
+                run.font.size = Pt(font_size)
+                run.font.bold = is_bold
+                run.font.color.rgb = hex_to_rgb(fg)
+
+        cur_y = y
+        for r in range(n_rows):
+            rh = row_heights[r]
+            cur_x = x
+            for c in range(n_cols):
+                cw = col_widths[c]
+                val = str(rows[r][c])
+                align = alignments[c] if alignments else ("l" if c == 0 else "r")
+                if r == 0:
+                    bg = header_bg
+                    fg = header_fg
+                    is_bold = True
+                else:
+                    default_bg = CARD_BG if r % 2 == 1 else MUTED_CARD
+                    bg = cell_fills[r][c] if (cell_fills and cell_fills[r][c]) else default_bg
+                    fg = cell_colors[r][c] if (cell_colors and cell_colors[r][c]) else SLATE
+                    is_bold = (c == 0)
+
+                rect = patches.Rectangle(
+                    (cur_x, cur_y),
+                    cw,
+                    rh,
+                    facecolor=hex_to_mpl(bg),
+                    edgecolor=hex_to_mpl(BORDER_DK if r > 0 else header_bg),
+                    linewidth=0.5,
+                )
+                self.ax.add_patch(rect)
+
+                ha = {"l": "left", "c": "center", "r": "right"}[align]
+                tx = {"l": cur_x + 0.06, "c": cur_x + cw / 2.0, "r": cur_x + cw - 0.06}[align]
+                self.ax.text(
+                    tx,
+                    cur_y + rh / 2.0,
+                    val,
+                    fontsize=font_size * 0.90,
+                    fontweight="bold" if is_bold else "normal",
+                    color=hex_to_mpl(fg),
+                    fontfamily="DejaVu Sans",
+                    ha=ha,
+                    va="center",
+                    parse_math=False,
+                )
+                cur_x += cw
+            cur_y += rh
+
+    def add_image(self, x, y, w, h, img_path: Path):
+        self.add_rect(x, y, w, h, fill=CARD_BG, border=BORDER, border_w=0.9, rounded=True)
+        pad = 0.08
+        box_w = w - 2 * pad
+        box_h = h - 2 * pad
+        arr = imread(str(img_path))
+        img_h_px, img_w_px = arr.shape[:2]
+        img_ratio = img_w_px / img_h_px
+        box_ratio = box_w / box_h
+
+        if img_ratio > box_ratio:
+            draw_w = box_w
+            draw_h = box_w / img_ratio
+        else:
+            draw_h = box_h
+            draw_w = box_h * img_ratio
+
+        draw_x = x + pad + (box_w - draw_w) / 2.0
+        draw_y = y + pad + (box_h - draw_h) / 2.0
+
+        self.ppt_slide.shapes.add_picture(str(img_path), Inches(draw_x), Inches(draw_y), Inches(draw_w), Inches(draw_h))
+        self.ax.imshow(arr, extent=(draw_x, draw_x + draw_w, draw_y + draw_h, draw_y), aspect="auto", zorder=5)
 
 
-def build_slides():
-    slides = []
-    hgb = R["models"]["HistGradientBoosting"]
-    heur = R["models"]["Simple Clinical Heuristic (from WP1 EDA)"]
-    lr_m = R["models"]["Logistic Regression"]
-    rf_m = R["models"]["Random Forest"]
-    adm_c = R["admin_only_control"]
-    sp = R["splits"]
-    du18 = R["data_understanding"]["train_2018_all"]
-    du23 = R["data_understanding"]["test_2023_kpi"]
-    ci = R["bootstrap_ci_hgb"]
-    p4 = R["pilot_4_hospitals"]
-    lc = R["live_day1_all_stays_check"]
-    sc = R["scalability"]
+def build_deck():
+    m = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+    notes = parse_speaker_notes(NOTES_PATH)
+
+    s_sp = m["splits"]
+    du_tr = m["data_understanding"]["train_2018_19_all"]
+    du_te = m["data_understanding"]["test_2023_kpi"]
+    r30 = m["random_30_benchmark"]
+    lb = m["lower_bound_admin"]
+    ub = m["models"]["HistGradientBoosting"]
+    heu = m["models"]["Simple Clinical Heuristic (from WP1 EDA)"]
+    lr = m["models"]["Logistic Regression"]
+    rf = m["models"]["Random Forest"]
+    bci = m["bootstrap_stat_ci"]
+    dil = m["live_day1_all_stays_check"]
+    dec = m["deciles_compact"]
+    exp = m["explainability"]
+    fair = m["fairness"]
+    p4 = m["pilot_4_hospitals"]
+    sc = m["scalability"]
+
+    deck = DualDeck()
 
     # =========================================================================
-    # SLIDE 1: COVER, WP1/WP2 BRIDGE & EXECUTIVE RECOMMENDATION (IMPROVE)
+    # SLIDE 1: EXECUTIVE SUMMARY (DARK HERO)
     # =========================================================================
-    s1 = DualSlide(
-        1, bg_color=NAVY,
-        notes=(
-            "WP3 evaluates a Day-1 HistGradientBoosting classifier for the 07:00 AM discharge worklist on 94,132 unseen 2023 stays. "
-            "It catches 42.1% of prolonged stays (53.7% of excess bed-days), lowers the regional KPI from 192.8 to 182.5, and yields "
-            "+$9.37M/yr Base net value. Recommendation: IMPROVE via a 90-day pilot in the 4 Rochester hub hospitals."
-        ),
+    s1 = deck.new_slide(1, bg_color=NAVY, notes=notes.get(1, ""))
+    s1.add_header(
+        "WP3 · Data Science Modeling · Executive Summary",
+        "Triage Model Adds +$3.1–$4.6M Base Lift, Needs Pilot First",
+        "Chronological refit on 2018+2019 (223,694 stays), evaluated once on unseen 2023 (94,132 KPI stays / 99,880 all adult stays).",
     )
-    s1.add_text(0.65, 0.50, 12.0, 0.25, [("WP3 · DATA SCIENCE MODELING · PRESENTED TO THE DECISION OWNER", 11.2, True, PEACH, FONT_SANS)])
-    s1.add_text(0.65, 0.84, 12.0, 0.52, [("Can we trust a Day-1 model to run the 07:00 AM worklist?", 22.5, True, CARD_BG, FONT_SERIF)])
-    s1.add_text(0.65, 1.44, 12.0, 0.34, [("Finger Lakes Health System · 17 hospitals, Rochester, NY · Evaluated on 94,132 unseen 2023 KPI stays", 12.5, False, LIGHT_TXT, FONT_SANS)])
-
-    s1.add_rect(0.65, 2.10, 4.35, 3.88, fill=NAVY_CARD, border=NAVY_LINE, border_w=1.0, rounded=True)
-    s1.add_rect(0.65, 2.10, 4.35, 0.06, fill=PEACH, border=None, border_w=0, rounded=False)
-    s1.add_text(0.85, 2.28, 3.95, 0.28, [("FROM WP1 & WP2 TO WP3", 11.2, True, PEACH, FONT_SANS)])
-    s1.add_text(0.85, 2.66, 3.95, 3.20, [
-        ("WP1 Business Baseline:", 11.0, True, CARD_BG),
-        ("181,460 excess bed-days (192.8/100 stays). Year-1 KPI target: 176.9 (+$17.5M at 65% recall).", 10.0, False, LIGHT_TXT),
-        ("", 5.5, False, LIGHT_TXT),
-        ("WP2 Live Data Platform:", 11.0, True, CARD_BG),
-        ("Scores ~275 new stays at 06:30 AM into FCT_DAY1_WORKLIST against frozen DIM_DRG_RULER.", 10.0, False, LIGHT_TXT),
-        ("", 5.5, False, LIGHT_TXT),
-        ("WP3 CRISP-DM Validation:", 11.0, True, CARD_BG),
-        ("Train 2018 -> Select 2019 -> Unseen Test 2023 on 13 clean Day-1 features. Zero leakage.", 10.0, False, LIGHT_TXT),
-    ], line_mult=1.18)
-
-    s1.add_stat_card(5.25, 2.10, 2.38, 2.38, "42.1%", "Stay recall @ Top 30%", "53.7% of excess bed-days\ninside top 30% worklist", fill=NAVY_CARD, stat_color=PEACH)
-    s1.add_stat_card(7.80, 2.10, 2.38, 2.38, "182.5", "Post-intervention KPI", "Down -10.3 from 192.8/100\n(WP1 Year-1 target: 176.9)", fill=NAVY_CARD, stat_color=LIGHT_TXT)
-    s1.add_stat_card(10.35, 2.10, 2.33, 2.38, "+$9.37M", "Base net value / year", "95% CI: $9.13M–$9.62M/yr\n(+$4.32M lift over random)", fill=NAVY_CARD, stat_color="7AD3A3")
-
-    s1.add_rect(5.25, 4.68, 7.43, 1.30, fill=TERRA, border=None, border_w=0, rounded=True)
-    s1.add_text(5.46, 4.80, 7.00, 0.28, [("RECOMMENDATION: IMPROVE (CONTROLLED 90-DAY PILOT IN 4 ROCHESTER HUBS)", 11.0, True, CARD_BG, FONT_SANS)])
-    s1.add_text(5.46, 5.14, 7.00, 0.74, [
-        ("Do not deploy system-wide on SPARCS billing fields alone, and do not stop. Launch a 90-day pilot in the 4 Rochester hubs (76.2% stays, 89.3% excess days, +$7.51M/yr Base) to wire WP2's lives_alone_flag, prior_nursing_home_flag & open_snf_beds_nearby.", 9.9, False, CARD_BG, FONT_SANS)
-    ], line_mult=1.16)
-
-    s1.add_line(0.65, 6.28, 12.68, 6.28, color=NAVY_LINE, width=1.0)
-    s1.add_text(0.65, 6.45, 7.0, 0.35, [("Team · Andrea Brugnera · Jin fa Zheng", 12.2, True, CARD_BG, FONT_SANS)])
-    s1.add_text(8.50, 6.45, 4.18, 0.35, [("Data Analysis (UPM) · WP3 Data Science", 11.2, False, LIGHT_TXT, FONT_SANS)], align="r")
-    slides.append(s1)
-
-    # =========================================================================
-    # SLIDE 2: TARGET, TEMPORAL SPLIT & DENOMINATOR ALIGNMENT (TASK 1)
-    # =========================================================================
-    s2 = DualSlide(
-        2,
-        notes="Task 1: Single binary target prolonged (los > p75_used), strict chronological split, and transparent All-Stays vs KPI-Eligible denominators.",
+    # Banner: H1 missed + IMPROVE recommendation
+    s1.add_rect(0.55, 1.40, 12.23, 0.56, fill=AMBER_BG, border=PEACH, border_w=1.2, rounded=True)
+    s1.add_text(
+        0.70,
+        1.48,
+        11.95,
+        0.40,
+        [
+            (
+                "RECOMMENDATION: IMPROVE — WP1 H1 (>=65% recall) NOT MET (38.8%–42.8%) · LAUNCH 90-DAY 4-HUB PILOT",
+                11.4,
+                True,
+                NAVY,
+            )
+        ],
+        valign="m",
     )
+
+    # 4 Hero Stat Cards
+    cw = 2.91
+    gap = 0.196
+    s1.add_stat_card(
+        0.55,
+        2.10,
+        cw,
+        1.48,
+        f"{lb['test']['auc']:.2f}–{ub['test']['auc']:.2f}",
+        "2023 Test AUC Interval",
+        f"{lb['test']['recall_at_30']*100:.1f}%–{ub['test']['recall_at_30']*100:.1f}% recall @ 30% cutoff (vs. 65% H1)",
+    )
+    s1.add_stat_card(
+        0.55 + (cw + gap),
+        2.10,
+        cw,
+        1.48,
+        f"+${lb['test_lift_net_Base (1.0d, 50%)']/1e6:.1f}–${ub['test_lift_net_Base (1.0d, 50%)']/1e6:.1f}M",
+        "Base Model Lift / Yr",
+        f"Above +${r30['net']['Base (1.0d, 50%)']/1e6:.2f}M random (+${lb['test_net_Base (1.0d, 50%)']/1e6:.1f}–${ub['test_net_Base (1.0d, 50%)']/1e6:.1f}M total)",
+    )
+    s1.add_stat_card(
+        0.55 + 2 * (cw + gap),
+        2.10,
+        cw,
+        1.48,
+        f"-${abs(lb['test_net_Cash-Only (0% refill)']/1e6):.0f}M to +${ub['test_net_Optimistic (1.5d, 75%)']/1e6:.0f}M",
+        "4-Scenario Total Range",
+        "Driven by 0%–75% bed backfill assumption",
+    )
+    s1.add_stat_card(
+        0.55 + 3 * (cw + gap),
+        2.10,
+        cw,
+        1.48,
+        "4 Hubs",
+        "90-Day Pilot Scope",
+        f"{p4['stays_share']*100:.1f}% of stays · {p4['excess_share']*100:.1f}% of excess days",
+    )
+
+    # Bottom 2 cards
+    s1.add_card(
+        0.55,
+        3.74,
+        5.98,
+        3.08,
+        "Boundary Limits & Why One Metric Would Overpromise",
+        [
+            ("• Public SPARCS lacks Day-1 ED free-text notes, lives_alone_flag, prior_nursing_home_flag, and open_snf_beds_nearby.", 9.8, False, LIGHT_TXT),
+            ("• SPARCS apr_drg_code and severity (42.8% of Upper-Bound ΔAUC) are coded post-discharge and rise with in-hospital complications.", 9.8, False, LIGHT_TXT),
+            ("• We report a strict Day-1 Lower Bound (0.601 AUC, 8 admin fields) alongside a Discharge-DRG Upper Bound (0.641 AUC, 13 fields).", 9.8, True, CARD_BG),
+            ("• Live Day-1 30% flagging across all 99,880 stays (~82/day) gives 38.3%–42.3% KPI recall and +$2.98M–$4.40M Base lift.", 9.8, False, LIGHT_TXT),
+        ],
+        accent=PEACH,
+        fill=NAVY_CARD,
+        border=NAVY_LINE,
+        title_color=PEACH,
+    )
+    s1.add_card(
+        6.80,
+        3.74,
+        5.98,
+        3.08,
+        "Why IMPROVE Now & What the 90-Day Pilot Proves",
+        [
+            ("• Flagging 30% randomly already returns +$5.05M/yr under WP1's Base Case; the model adds +$3.12M to +$4.57M/yr incremental lift.", 9.8, False, LIGHT_TXT),
+            ("• Top-3 deciles still concentrate 52.5% post-acute discharges (55.3% in Decile 1 with 476.3 excess days/100 stays).", 9.8, False, LIGHT_TXT),
+            ("• Cash-Only (0% backfill) loses -$1.96M to -$2.31M total even while the model cuts losses by +$0.75M–$1.10M vs. random.", 9.8, False, LIGHT_TXT),
+            ("• 90-day 4-hub pilot connects real Day-1 ED text and measures empirical bed backfill before regional deployment.", 9.8, True, CARD_BG),
+        ],
+        accent=PEACH,
+        fill=NAVY_CARD,
+        border=NAVY_LINE,
+        title_color=PEACH,
+    )
+    s1.add_footer("Source: NY SPARCS 2017–2023 (11 Finger Lakes Hospitals) | WP3/results/wp3_metrics.json")
+    s1.finish()
+
+    # =========================================================================
+    # SLIDE 2: PROBLEM FRAMING & CHRONOLOGICAL SPLITS
+    # =========================================================================
+    s2 = deck.new_slide(2, bg_color=CREAM_BG, notes=notes.get(2, ""))
     s2.add_header(
-        "01 · TARGET & CHRONOLOGICAL VALIDATION (TASK 1)",
-        "Single binary target, strict out-of-time split, aligned denominators",
-        "Joins FCT_COMPLETED_STAY to DIM_DRG_RULER (frozen 2017 NY P75) and separates Day-1 arrivals from KPI-eligible stays.",
+        "CRISP-DM · Business & Data Setup",
+        "Strict Temporal Splits & Frozen 2017 Ruler Prevent Future Leakage",
+        "Model selection happens in 2018 -> 2019; final weights refit on 2018+2019 (223,694 stays) before scoring unseen 2023 once.",
+    )
+    s2.add_rect(0.55, 1.38, 12.23, 0.72, fill=BLUE_LT, border=BLUE, border_w=0.9, rounded=True)
+    s2.add_text(
+        0.72,
+        1.45,
+        11.90,
+        0.58,
+        [
+            (
+                "Frozen Target Rule (DIM_DRG_RULER): prolonged = 1 if LOS > 2017 NY Statewide P75 benchmark across 1,020 DRG x Severity cells. Years 2020–2022 are excluded for COVID disruption; 2023 tests real post-pandemic generalization.",
+                9.8,
+                True,
+                NAVY,
+            )
+        ],
+        valign="m",
     )
 
-    t2_rows = [
-        ["Split Role", "Year", "All Adult Stays (Day-1)", "All Prolonged % (Exc/100)", "KPI-Eligible Stays", "KPI Prolonged % (Exc/100)", "Role in CRISP-DM"],
-        ["Frozen Ruler", "2017", "1,020 NY cells", "—", "—", "—", "Static p75_used in DIM_DRG_RULER"],
-        ["Train Set", "2018", "111,559", "19.3% (120.8)", "106,605", "19.5% (117.0)", "Trains on all Day-1 arrivals"],
-        ["Validation", "2019", "112,135", "18.2% (119.7)", "107,157", "18.3% (116.2)", "Selects primary model (KPI rules)"],
-        ["Unseen Test", "2023", "99,880", "24.3% (201.1)", "94,132", "24.4% (192.8)", "Evaluated once vs. WP1 baseline"],
+    s2_rows = [
+        ["Dataset Split", "Role in Pipeline", "All Adult Stays", "All Prol %", "All Exc/100", "KPI Stays", "KPI Prol %", "KPI Exc/100"],
+        ["2017 NY Statewide", "Frozen P75 Ruler (1,020 cells)", "1,466,851", "—", "—", "—", "—", "—"],
+        [
+            "2018 Finger Lakes",
+            "Stage 1 Validation Train",
+            f"{s_sp['y2018']['all_stays']:,}",
+            f"{s_sp['y2018']['all_prolonged_rate']*100:.1f}%",
+            f"{s_sp['y2018']['all_excess_per_100']:.1f}",
+            f"{s_sp['y2018']['kpi_stays']:,}",
+            f"{s_sp['y2018']['kpi_prolonged_rate']*100:.1f}%",
+            f"{s_sp['y2018']['kpi_excess_per_100']:.1f}",
+        ],
+        [
+            "2019 Finger Lakes",
+            "Stage 1 Model Selection (Val)",
+            f"{s_sp['y2019']['all_stays']:,}",
+            f"{s_sp['y2019']['all_prolonged_rate']*100:.1f}%",
+            f"{s_sp['y2019']['all_excess_per_100']:.1f}",
+            f"{s_sp['y2019']['kpi_stays']:,}",
+            f"{s_sp['y2019']['kpi_prolonged_rate']*100:.1f}%",
+            f"{s_sp['y2019']['kpi_excess_per_100']:.1f}",
+        ],
+        [
+            "2018+2019 Combined",
+            "Stage 2 Final Refit (Pre-Test)",
+            f"{s_sp['y2018_19_refit']['all_stays']:,}",
+            f"{s_sp['y2018_19_refit']['all_prolonged_rate']*100:.1f}%",
+            f"{s_sp['y2018_19_refit']['all_excess_per_100']:.1f}",
+            f"{s_sp['y2018_19_refit']['kpi_stays']:,}",
+            f"{s_sp['y2018_19_refit']['kpi_prolonged_rate']*100:.1f}%",
+            f"{s_sp['y2018_19_refit']['kpi_excess_per_100']:.1f}",
+        ],
+        [
+            "2023 Finger Lakes",
+            "Unseen Out-of-Time Test",
+            f"{s_sp['y2023']['all_stays']:,}",
+            f"{s_sp['y2023']['all_prolonged_rate']*100:.1f}%",
+            f"{s_sp['y2023']['all_excess_per_100']:.1f}",
+            f"{s_sp['y2023']['kpi_stays']:,}",
+            f"{s_sp['y2023']['kpi_prolonged_rate']*100:.1f}%",
+            f"{s_sp['y2023']['kpi_excess_per_100']:.1f}",
+        ],
     ]
     s2.add_table(
-        0.65, 1.44, [1.35, 0.68, 1.75, 1.82, 1.55, 1.82, 3.06], [0.42] + [0.48] * 4, t2_rows, font_size=9.1,
-        alignments=["l", "c", "c", "c", "c", "c", "l"],
-        cell_fills={(4, 4): TERRA_LT, (4, 5): TERRA_LT},
-        cell_colors={(4, 4): TERRA, (4, 5): TERRA},
+        0.55,
+        2.24,
+        [2.15, 2.75, 1.30, 1.05, 1.25, 1.28, 1.15, 1.30],
+        [0.40, 0.36, 0.36, 0.36, 0.36, 0.36],
+        s2_rows,
+        font_size=8.9,
+        alignments=["l", "l", "r", "r", "r", "r", "r", "r"],
     )
 
     s2.add_card(
-        0.65, 3.96, 5.85, 2.76, "SINGLE TARGET & WP1 HYPOTHESIS COVERAGE",
+        0.55,
+        4.80,
+        5.98,
+        2.02,
+        "Day-1 Information Boundary: Lower vs. Upper Bounds",
         [
-            ("• Primary Target: prolonged = 1 if los > p75_used, else 0", 10.2, True, NAVY),
-            ("  24.4% of 2023 KPI stays (22,944 stays; 181,460 excess bed-days, avg 7.91 excess days).", 9.6, False, SLATE),
-            ("• WP1 Hypotheses Tested Directly:", 10.2, True, BLUE),
-            ("  H1: >=65% recall @ top 30% (tested in Sec. 3).", 9.6, False, SLATE),
-            ("  H2: Post-acute concentration across risk deciles (52.0% in top 30% vs. 28.7% in bottom 30%).", 9.6, False, SLATE),
-            ("  H3: Hospital identity effect after case-mix adjustment (tested via grouped permutation).", 9.6, False, SLATE),
-            ("  H4: Realized bed-days saved per caught stay (measured prospectively in 90-day pilot).", 9.6, False, SLATE),
+            ("• Lower Bound (8 fields): strictly available at 07:00 AM admission (age, sex, race/ethnicity, admission type, ED flag, payer, hospital, 3-digit ZIP).", 9.4, False, SLATE),
+            ("• Upper Bound (13 fields): adds SPARCS apr_drg_code & severity (proxy for clinical complexity, though coded post-discharge).", 9.4, False, SLATE),
+            ("• Missing in SPARCS: Day-1 ED text, lives_alone_flag, prior_nursing_home_flag, open_snf_beds_nearby (queued for 90-day pilot).", 9.4, True, NAVY),
         ],
-        accent=NAVY,
+        accent=TERRA,
     )
-
     s2.add_card(
-        6.72, 3.96, 5.96, 2.76, "LIVE 07:00 AM DILUTION CHECK (NON-KPI DEATHS / TRANSFERS)",
+        6.80,
+        4.80,
+        5.98,
+        2.02,
+        "Why Post-COVID Burden Makes Triage Harder Yet Essential",
         [
-            ("Why test all 99,880 arriving 2023 stays?", 10.2, True, TERRA),
-            ("At 06:30 AM on Day 1, clinicians do not yet know which 5.8% (5,748 stays) will end in death or acute transfer (kpi_eligible = False per WP1 Rule 5).", 9.6, False, SLATE),
-            ("", 4.0, False, SLATE),
-            (f"• Flagging top 30% of all arrivals = {lc['total_day1_flags_30pct']:,} flags/yr ({lc['daily_day1_flags']:.1f}/day).", 9.7, True, NAVY),
-            (f"• {lc['flags_on_non_kpi_stays']:,} flags fall on non-KPI stays; {lc['flags_on_kpi_stays']:,} land on KPI stays (29.6%).", 9.6, False, SLATE),
-            (f"• Catches {lc['tp_kpi_caught']:,} prolonged KPI stays (41.6% recall) and still nets +${lc['net_base_paying_all_day1_flags']/1e6:.2f}M/yr Base even charging $200 on all {lc['total_day1_flags_30pct']:,} flags.", 9.7, True, GREEN),
+            ("• From 2019 to 2023, Finger Lakes KPI prolonged share rose from 18.3% to 24.4% (22,944 stays, 181,460 excess bed-days).", 9.4, False, SLATE),
+            ("• Baseline excess burden jumped from 116.2 to 192.8 days/100 stays (+66%), driven by post-acute SNF capacity bottlenecks.", 9.4, False, SLATE),
+            ("• WP1's 8.2% Year-1 reduction target corresponds to reaching 176.9 excess days/100 stays (-15.8 days/100 below 2023 baseline).", 9.4, True, NAVY),
         ],
-        accent=TERRA, fill=TERRA_LT,
+        accent=BLUE,
     )
-
-    s2.add_footer("WP1 Parquet tables (A_ruler_p75_2017 & B_stays_statewide_{2018,2019,2023}) aligned with WP2 FCT_COMPLETED_STAY & DIM_DRG_RULER.")
-    slides.append(s2)
+    s2.add_footer("Source: WP1 Frozen 2017 NY Ruler (DIM_DRG_RULER) & Finger Lakes SPARCS 2018–2023")
+    s2.finish()
 
     # =========================================================================
-    # SLIDE 3: DAY-1 DATA UNDERSTANDING, 13 FEATURES & ANTI-LEAKAGE (TASK 1)
+    # SLIDE 3: DATA UNDERSTANDING & TECHNIQUE CHOICE
     # =========================================================================
-    s3 = DualSlide(
-        3,
-        notes="CRISP-DM Phase 2 & 3: Day-1 input distributions, schema standardization ('true'/'Y'), and 13 clean features from FCT_DAY1_WORKLIST.",
-    )
+    s3 = deck.new_slide(3, bg_color=CREAM_BG, notes=notes.get(3, ""))
     s3.add_header(
-        "02 · DAY-1 DATA UNDERSTANDING & 13-FEATURE SCHEMA (TASK 1)",
-        "Clean 13-feature Day-1 table from FCT_DAY1_WORKLIST — zero leakage",
-        "Profiles Day-1 inputs across 2018–2023, fixes ED coding drift, and strips redundant target-encoded columns.",
+        "CRISP-DM · Data Understanding & Method Selection",
+        "Admission Drivers Hold Steady; Classifier Fits 07:00 Triage",
+        "Cohort profile comparisons (2018–2019 Refit vs. 2023 Test) and justification of binary HistGradientBoosting.",
     )
 
-    t3_rows = [
-        ["Day-1 Input Dimension", "2018 Train", "2023 Test", "2023 Prolonged (Group vs. Ref)", "Data Prep / Clinical Meaning"],
-        ["Older Adults (70 or Older)", f"{100*du18['share_70plus']:.1f}%", f"{100*du23['share_70plus']:.1f}%", f"{100*du23['prolonged_rate_70plus']:.1f}% vs. {100*du23['prolonged_rate_under50']:.1f}% (<50)", "Higher functional & SNF care needs"],
-        ["Unplanned (Emergency / Urgent)", f"{100*du18['share_unplanned']:.1f}%", f"{100*du23['share_unplanned']:.1f}%", f"{100*du23['prolonged_rate_unplanned']:.1f}% vs. {100*du23['prolonged_rate_elective']:.1f}% (Elective)", "80.4% via ED; 'true'/'false' -> 'Y'/'N'"],
-        ["Medicare / Medicaid Payers", "63.1% / 14.8%", "63.5% / 16.4%", f"{100*du23['prolonged_rate_medicare_medicaid']:.1f}% vs. {100*du23['prolonged_rate_commercial']:.1f}% (Comm.)", "92.3% of 70+ Medicare; 50.0% of <50 Medicaid"],
-        ["4 Rochester Hub Hospitals", f"{100*du18['share_rochester_hub']:.1f}%", f"{100*du23['share_rochester_hub']:.1f}%", f"{100*du23['prolonged_rate_hub']:.1f}% vs. {100*du23['prolonged_rate_community']:.1f}% (13 sites)", "Concentrates complex referrals & bed delays"],
-        ["Missing 3-Digit ZIP", "0.9% (995)", "1.1% (1,020)", "Retained as 'MISSING' + flag", "is_missing_zip = 1 avoids dropping patients"],
+    du_rows = [
+        ["Admission Signal", "2018–19 Train", "2023 KPI Test", "2023 Prolonged Rate / Insight"],
+        ["Age 70+ Share", f"{du_tr['share_70plus']*100:.1f}%", f"{du_te['share_70plus']*100:.1f}%", "27.4% prol (70+) vs 18.5% (<50)"],
+        ["Unplanned / ED Arrival", f"{du_tr['share_unplanned']*100:.1f}%", f"{du_te['share_unplanned']*100:.1f}%", "25.8% unpl (80.4% ED) vs 15.4% elect"],
+        ["Medicare Payer", f"{du_tr['share_medicare']*100:.1f}%", f"{du_te['share_medicare']*100:.1f}%", "25.7% prol (92.3% of 70+ on Medicare)"],
+        ["Medicaid Payer", f"{du_tr['share_medicaid']*100:.1f}%", f"{du_te['share_medicaid']*100:.1f}%", "50.0% of <50 stays on Medicaid"],
+        ["4 Rochester Hubs", f"{du_tr['share_rochester_hub']*100:.1f}%", f"{du_te['share_rochester_hub']*100:.1f}%", "26.3% hub prol vs 18.2% community"],
+        ["Missing 3-Digit ZIP", f"{du_tr['share_missing_zip']*100:.1f}%", f"{du_te['share_missing_zip']*100:.1f}%", f"{du_te['missing_zip_count']:,} rows kept via 'Missing' bin"],
     ]
     s3.add_table(
-        0.65, 1.44, [2.45, 1.15, 1.15, 2.55, 4.73], [0.40] + [0.44] * 5, t3_rows, font_size=9.1,
-        alignments=["l", "c", "c", "c", "l"],
+        0.55,
+        1.42,
+        [2.05, 1.35, 1.35, 3.05],
+        [0.40, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44],
+        du_rows,
+        font_size=8.9,
+        alignments=["l", "r", "r", "l"],
     )
 
     s3.add_card(
-        0.65, 4.22, 6.05, 2.52, "13 CLEAN DAY-1 FEATURES (ALIGNED WITH WP2 GOLD)",
+        0.55,
+        4.66,
+        7.80,
+        2.14,
+        "Data Quality & WP2 Pipeline Alignment",
         [
-            ("• Admin, Arrival & Demographics (8 — Lower-Bound Control):", 10.0, True, NAVY),
-            ("  permanent_facility_id, type_of_admission, emergency_department_indicator, payment_typology_1, age_group, gender, zip_code_3_digits, is_missing_zip.", 9.5, False, SLATE),
-            ("• Provisional Clinical Proxy (5 — EDIS Working Diagnosis):", 10.0, True, BLUE),
-            ("  apr_mdc_code, apr_medical_surgical, apr_drg_code, apr_severity_of_illness_code, p75_used (from DIM_DRG_RULER).", 9.5, False, SLATE),
+            ("• Zero leakage from future length-of-stay, discharge disposition, or target encoding inside feature vectors.", 9.4, False, SLATE),
+            ("• Categorical features (hospital, APR-DRG, ZIP prefix, payer, admission type) map directly into HistGradientBoosting native bins.", 9.4, False, SLATE),
+            ("• Daily scoring reads FCT_DAY1_WORKLIST at 06:30 AM for the 07:00 AM social-work huddle; post-discharge outcomes update FCT_COMPLETED_STAY.", 9.4, True, NAVY),
         ],
         accent=BLUE,
     )
 
     s3.add_card(
-        6.90, 4.22, 5.78, 2.52, "ANTI-LEAKAGE & MISSING WP2 SIGNALS",
+        8.55,
+        1.42,
+        4.23,
+        5.38,
+        "Why Supervised Binary HGB?",
         [
-            ("• Strictly Excluded (Post-Discharge Leakage):", 10.0, True, TERRA),
-            ("  los, los_capped, patient_disposition, total_costs, kpi_eligible, excess_bed_days.", 9.5, False, SLATE),
-            ("• Excluded Protected Attributes (Fairness Only):", 10.0, True, GREEN),
-            ("  race and ethnicity never enter training; audited post-hoc.", 9.5, False, SLATE),
-            ("• Missing in Public SPARCS (Added in WP4 Pilot):", 10.0, True, NAVY),
-            ("  lives_alone_flag, prior_nursing_home_flag & open_snf_beds_nearby.", 9.5, False, SLATE),
-        ],
-        accent=TERRA, fill=MUTED_CARD,
-    )
-
-    s3.add_footer("Matches WP2 Gold Data Dictionary: FCT_DAY1_WORKLIST, DIM_FACILITY, DIM_PATIENT, and DIM_DRG_RULER.")
-    slides.append(s3)
-
-    # =========================================================================
-    # SLIDE 4: TECHNIQUE & CANDIDATE MODELS ON 2019 VALIDATION (TASKS 2 & 3)
-    # =========================================================================
-    s4 = DualSlide(
-        4,
-        notes="Tasks 2 & 3: Justifies supervised HistGradientBoosting and compares 4 models + random on 107,157 validation KPI stays in 2019.",
-    )
-    s4.add_header(
-        "03 · TECHNIQUE & CANDIDATE MODELS ON 2019 VALIDATION (TASKS 2 & 3)",
-        "HistGradientBoosting leads every metric on 2019 validation",
-        "Supervised tabular boosting captures hospital × diagnosis × age interactions in 3.7s on CPU without GPU overhead.",
-    )
-
-    s4.add_card(
-        0.65, 1.44, 5.45, 2.02, "WHY SUPERVISED HISTOGRAM GRADIENT BOOSTING?",
-        [
-            ("• Supervised over Unsupervised:", 9.9, True, NAVY),
-            ("  Verified historical labels optimize the 07:00 AM ranking directly; clustering cannot rank daily risk.", 9.4, False, SLATE),
-            ("• HistGradientBoosting over Linear & Deep Nets:", 9.9, True, BLUE),
-            ("  Splits high-cardinality hospital & DRG codes natively and learns non-linear interactions in 3.7s on CPU.", 9.4, False, SLATE),
+            ("1. Matches the 07:00 AM Decision", 10.4, True, TERRA),
+            ("Case managers can review only the top 30% (~82 stays/day). A binary classifier outputs calibrated P(prolonged) to sort the worklist cleanly.", 9.2, False, SLATE),
+            ("2. Beats Regression on Right-Skew", 10.4, True, TERRA),
+            ("Raw excess LOS spans 0 to 100+ days; regression loses threshold accuracy around the 30% staffing cutoff due to outlier squared error.", 9.2, False, SLATE),
+            ("3. Beats Unsupervised Clustering", 10.4, True, TERRA),
+            ("Unsupervised clusters group diagnoses rather than prioritizing discharge-delay risk against historical 2017 benchmarks.", 9.2, False, SLATE),
+            ("4. Native Speed & Missingness", 10.4, True, TERRA),
+            ("Histogram GBDT handles interactions (Age x ED x Site), missing ZIP codes, and scales in seconds to 1.47M NY stays.", 9.2, False, SLATE),
         ],
         accent=NAVY,
     )
+    s3.add_footer("Source: Finger Lakes 2018–2023 Cohorts | WP2 FCT_DAY1_WORKLIST & FCT_COMPLETED_STAY Schema")
+    s3.finish()
 
-    t4_rows = [
-        ["Candidate Model (2019 Val KPI, n=107k)", "Train", "Val AUC", "Rec @30%", "Prec @30%"],
-        ["Random 30% Selection", "0.0s", "0.500", "30.0%", "18.3%"],
-        ["Simple Clinical Heuristic (WP1 EDA)", "0.01s", f"{heur['val']['auc']:.3f}", f"{100*heur['val']['recall_at_30']:.1f}%", f"{100*heur['val']['precision_at_30']:.1f}%"],
-        ["Logistic Regression (L2, one-hot)", f"{lr_m['train_sec']:.1f}s", f"{lr_m['val']['auc']:.3f}", f"{100*lr_m['val']['recall_at_30']:.1f}%", f"{100*lr_m['val']['precision_at_30']:.1f}%"],
-        ["Random Forest (150 bagged trees)", f"{rf_m['train_sec']:.1f}s", f"{rf_m['val']['auc']:.3f}", f"{100*rf_m['val']['recall_at_30']:.1f}%", f"{100*rf_m['val']['precision_at_30']:.1f}%"],
-        ["HistGradientBoosting [Selected]", f"{hgb['train_sec']:.1f}s", f"{hgb['val']['auc']:.3f}", f"{100*hgb['val']['recall_at_30']:.1f}%", f"{100*hgb['val']['precision_at_30']:.1f}%"],
+    # =========================================================================
+    # SLIDE 4: CANDIDATE MODEL COMPARISON
+    # =========================================================================
+    s4 = deck.new_slide(4, bg_color=CREAM_BG, notes=notes.get(4, ""))
+    s4.add_header(
+        "CRISP-DM · Modeling & Evaluation",
+        "HistGradientBoosting Wins Selection, Scoring 0.601–0.641 AUC on 2023",
+        "Models selected on 2019 Validation, then refit on 2018+2019 (223,694 stays) for unseen 2023 evaluation.",
+    )
+    s4.add_image(0.55, 1.40, 6.10, 5.40, FIG_DIR / "chart1_model_comparison.png")
+
+    m_rows = [
+        ["Model (Sorted by 2023 Scope)", "2019 Val", "2023 Test", "Rec@30%", "Base Lift", "Base Tot"],
+        ["Random 30% Benchmark", "0.500", "0.500", "30.0%", "$0.00M", f"+${r30['net']['Base (1.0d, 50%)']/1e6:.2f}M"],
+        ["Lower Bound HGB (8 Day-1)", f"{lb['val']['auc']:.3f}", f"{lb['test']['auc']:.3f}", f"{lb['test']['recall_at_30']*100:.1f}%", f"+${lb['test_lift_net_Base (1.0d, 50%)']/1e6:.2f}M", f"+${lb['test_net_Base (1.0d, 50%)']/1e6:.2f}M"],
+        ["Simple Clinical Heuristic", f"{heu['val']['auc']:.3f}", f"{heu['test']['auc']:.3f}", f"{heu['test']['recall_at_30']*100:.1f}%", f"+${heu['test_lift_net_Base (1.0d, 50%)']/1e6:.2f}M", f"+${heu['test_net_Base (1.0d, 50%)']/1e6:.2f}M"],
+        ["Logistic Regression (13 f)", f"{lr['val']['auc']:.3f}", f"{lr['test']['auc']:.3f}", f"{lr['test']['recall_at_30']*100:.1f}%", f"+${lr['test_lift_net_Base (1.0d, 50%)']/1e6:.2f}M", f"+${lr['test_net_Base (1.0d, 50%)']/1e6:.2f}M"],
+        ["Random Forest (13 f)", f"{rf['val']['auc']:.3f}", f"{rf['test']['auc']:.3f}", f"{rf['test']['recall_at_30']*100:.1f}%", f"+${rf['test_lift_net_Base (1.0d, 50%)']/1e6:.2f}M", f"+${rf['test_net_Base (1.0d, 50%)']/1e6:.2f}M"],
+        ["Upper Bound HGB (13 f)", f"{ub['val']['auc']:.3f}", f"{ub['test']['auc']:.3f}", f"{ub['test']['recall_at_30']*100:.1f}%", f"+${ub['test_lift_net_Base (1.0d, 50%)']/1e6:.2f}M", f"+${ub['test_net_Base (1.0d, 50%)']/1e6:.2f}M"],
     ]
+    fills_4 = [[None] * 6 for _ in range(7)]
+    colors_4 = [[None] * 6 for _ in range(7)]
+    fills_4[2] = [AMBER_BG] * 6
+    fills_4[6] = [BLUE_LT] * 6
+    for c in range(6):
+        colors_4[2][c] = AMBER
+        colors_4[6][c] = NAVY
     s4.add_table(
-        0.65, 3.64, [2.53, 0.62, 0.75, 0.78, 0.77], [0.44] + [0.52] * 5, t4_rows, font_size=9.0,
-        alignments=["l", "c", "c", "c", "c"],
-        cell_fills={(5, 0): GREEN_BG, (5, 1): GREEN_BG, (5, 2): GREEN_BG, (5, 3): GREEN_BG, (5, 4): GREEN_BG},
-        cell_colors={(5, 2): GREEN, (5, 3): GREEN, (5, 4): GREEN},
+        6.82,
+        1.40,
+        [2.06, 0.72, 0.76, 0.74, 0.84, 0.84],
+        [0.40, 0.37, 0.37, 0.37, 0.37, 0.37, 0.37],
+        m_rows,
+        font_size=8.4,
+        cell_fills=fills_4,
+        cell_colors=colors_4,
+        alignments=["l", "r", "r", "r", "r", "r"],
     )
 
-    s4.add_image(6.28, 1.44, 6.40, 4.30, FIG_DIR / "chart1_model_comparison.png")
-    s4.add_text(6.28, 5.88, 6.40, 0.86, [
-        ("Validation Selection Rule: ", 10.0, True, NAVY),
-        ("HistGradientBoosting wins 2019 Validation by +0.087 AUC (+10.2 pp recall) over the heuristic and +0.019 AUC over Random Forest, locking in a single model before touching 2023.", 9.7, False, SLATE),
-    ], line_mult=1.16)
-
-    s4.add_footer("Trained on 2018 FL all adult stays (n=111,559); compared on 2019 FL KPI-eligible validation stays (n=107,157).")
-    slides.append(s4)
-
-    # =========================================================================
-    # SLIDE 5: UNSEEN 2023 TEST, COMPACT DECILES & H1/H2 (TASK 4)
-    # =========================================================================
-    s5 = DualSlide(
-        5,
-        notes="Task 4: Evaluated once on 94,132 unseen 2023 KPI stays. Cuts KPI from 192.8 to 182.5; compact deciles verify H2 post-acute concentration.",
-    )
-    s5.add_header(
-        "04 · UNSEEN 2023 TEST EVALUATION & COMPACT DECILES (TASK 4)",
-        "Cuts regional KPI from 192.8 to 182.5; confirms H2 post-acute gradient",
-        "Evaluated once on 94,132 unseen 2023 KPI stays across a +6.1 pp post-COVID jump in prolonged stays.",
-    )
-
-    t5_top = [
-        ["2023 Test Benchmark / Model", "AUC", "Rec@30%", "Prec@30%", "Post-KPI", "Base Net"],
-        ["2023 Baseline / WP1 H1 (65%)", "—", "0% / 65%", "— / 52.8%", "192.8->176.9", "+$17.53M"],
-        ["Random 30% Flagging", "0.500", "30.0%", "24.4%", "185.5", "+$5.05M"],
-        ["Admin-Only Control (No Diag.)", f"{adm_c['test']['auc']:.3f}", f"{100*adm_c['test']['recall_at_30']:.1f}%", f"{100*adm_c['test']['precision_at_30']:.1f}%", f"{adm_c['test_post_kpi_base']:.1f}", f"+${adm_c['test_net_Base (1.0d, 50%)']/1e6:.2f}M"],
-        ["Simple Heuristic (WP1 EDA)", f"{heur['test']['auc']:.3f}", f"{100*heur['test']['recall_at_30']:.1f}%", f"{100*heur['test']['precision_at_30']:.1f}%", f"{heur['test_post_kpi_base']:.1f}", f"+${heur['test_net_Base (1.0d, 50%)']/1e6:.2f}M"],
-        ["Random Forest (150 trees)", f"{rf_m['test']['auc']:.3f}", f"{100*rf_m['test']['recall_at_30']:.1f}%", f"{100*rf_m['test']['precision_at_30']:.1f}%", f"{rf_m['test_post_kpi_base']:.1f}", f"+${rf_m['test_net_Base (1.0d, 50%)']/1e6:.2f}M"],
-        ["HistGradientBoosting [Selected]", f"{hgb['test']['auc']:.3f}", f"{100*hgb['test']['recall_at_30']:.1f}%", f"{100*hgb['test']['precision_at_30']:.1f}%", f"{hgb['test_post_kpi_base']:.1f}", f"+${hgb['test_net_Base (1.0d, 50%)']/1e6:.2f}M"],
-    ]
-    s5.add_table(
-        0.65, 1.42, [2.16, 0.58, 0.72, 0.74, 0.88, 0.78], [0.36] + [0.38] * 6, t5_top, font_size=8.5,
-        alignments=["l", "c", "c", "c", "c", "r"],
-        cell_fills={(6, 0): GREEN_BG, (6, 4): GREEN_BG, (6, 5): GREEN_BG},
-        cell_colors={(6, 4): GREEN, (6, 5): GREEN},
-    )
-
-    dc = R["deciles_compact"]
-    t5_dec = [["Risk Bucket (2023 Test)", "Prol. %", "Exc/100", "Post-Acute", "Cum Rec / Exc"]]
-    for row in dc:
-        bshort = row["bucket"].replace(" · Worklist Cutoff", " (Cutoff)").replace("Middle 40%", "30–70%").replace("Bottom 30%", "70–100%")
-        t5_dec.append([
-            bshort,
-            f"{100*row['prolonged_rate']:.1f}%",
-            f"{row['excess_per_100']:.1f}",
-            f"{100*row['post_acute_rate']:.1f}%",
-            f"{100*row['cum_recall']:.1f}% / {100*row['cum_excess_capture']:.1f}%",
-        ])
-    s5.add_table(
-        0.65, 4.24, [1.96, 0.74, 0.78, 0.92, 1.46], [0.36] + [0.41] * 5, t5_dec, font_size=8.6,
-        alignments=["l", "c", "c", "c", "c"],
-        cell_fills={(3, 0): TERRA_LT, (3, 4): TERRA_LT},
-        cell_colors={(3, 0): TERRA, (3, 4): TERRA},
-    )
-
-    s5.add_image(6.66, 1.42, 6.02, 4.18, FIG_DIR / "chart2_lift_and_calibration.png")
-    s5.add_card(
-        6.66, 5.72, 6.02, 1.06, "WP4 FUTURE RETRAIN NOTE (ENSEMBLE & HURDLE)",
+    s4.add_card(
+        6.82,
+        4.20,
+        5.96,
+        2.60,
+        "Statistical 95% Bootstrap CIs & H1 Gap",
         [
-            ("HGB won 2019 Val (0.680 vs. 0.661), while shallower bagged trees in Random Forest held up slightly better on post-COVID 2023 (0.636 vs. 0.634). In WP4, test a simple HGB + RF average alongside an excess-days hurdle score.", 9.3, False, SLATE),
+            (
+                f"• Lower Bound HGB: {lb['test']['auc']:.3f} AUC ({bci['lower_bound_admin']['auc_ci'][0]:.3f}–{bci['lower_bound_admin']['auc_ci'][1]:.3f}), {lb['test']['recall_at_30']*100:.1f}% recall ({bci['lower_bound_admin']['rec30_ci'][0]*100:.1f}%–{bci['lower_bound_admin']['rec30_ci'][1]*100:.1f}%), +{lb['extra_tp_over_random']:,} TP vs. random.",
+                9.2,
+                False,
+                SLATE,
+            ),
+            (
+                f"• Upper Bound HGB: {ub['test']['auc']:.3f} AUC ({bci['upper_bound_hgb']['auc_ci'][0]:.3f}–{bci['upper_bound_hgb']['auc_ci'][1]:.3f}), {ub['test']['recall_at_30']*100:.1f}% recall ({bci['upper_bound_hgb']['rec30_ci'][0]*100:.1f}%–{bci['upper_bound_hgb']['rec30_ci'][1]*100:.1f}%), +{ub['extra_tp_over_random']:,} TP vs. random.",
+                9.2,
+                False,
+                SLATE,
+            ),
+            ("• Statistical intervals are tight (+/-0.005), meaning gap to WP1 H1 (65%) is structural (missing Day-1 clinical/social variables), not noise.", 9.3, True, TERRA),
+            ("• Notice Logistic Regression & Random Forest tie near 0.634–0.641 on 2023 once discharge DRG is included, confirming HGB won 2019 Val cleanly.", 9.1, False, SLATE),
         ],
-        accent=BLUE, fill=BLUE_LT, pad=0.12,
+        accent=TERRA,
     )
-
-    s5.add_footer("Logistic Regression on 2023 Test: 0.631 AUC, 42.4% Recall@30%, +$9.46M Base. H2 verified by 52.0% post-acute rate in Top 30% vs. 28.7% in D8–D10.")
-    slides.append(s5)
+    s4.add_footer("Source: 2019 Val (107,157 KPI stays) & 2023 Test (94,132 KPI stays, 1,000-sample bootstrap for AUC/Recall only)")
+    s4.finish()
 
     # =========================================================================
-    # SLIDE 6: BUSINESS TRANSLATION & ERROR COSTS (TASK 5)
+    # SLIDE 5: DECILE LIFT & H2 POST-ACUTE CONCENTRATION
     # =========================================================================
-    s6 = DualSlide(
-        6,
-        notes="Task 5: Confusion matrix and asymmetric error costs ($200 FP vs $1,554 Base FN = 7.8x). Base nets +$9.37M/yr; Cash-Only loses -$2.02M/yr.",
+    s5 = deck.new_slide(5, bg_color=CREAM_BG, notes=notes.get(5, ""))
+    s5.add_header(
+        "Risk Stratification & WP1 H2 Validation",
+        "Top 30% Captures 53.2% of Excess Days and 52.5% Post-Acute Transfers",
+        "Why prioritization beats untargeted flagging even when positive Base Case assumptions inflate cumulative total dollars.",
     )
+    s5.add_image(0.55, 1.40, 6.00, 5.40, FIG_DIR / "chart2_lift_and_calibration.png")
+
+    d_rows = [["Risk Bucket", "Prol%", "Exc/100", "PA%", "CumRec", "CumLift", "CumTot"]]
+    for b in dec:
+        b_label = b["bucket"].replace(" · Worklist Cutoff", " · Cutoff")
+        d_rows.append([
+            b_label,
+            f"{b['prolonged_rate']*100:.1f}%",
+            f"{b['excess_per_100']:.1f}",
+            f"{b['post_acute_rate']*100:.1f}%",
+            f"{b['cum_recall']*100:.1f}%",
+            f"+${b['cum_lift_vs_random_base']/1e6:.2f}M",
+            f"+${b['cum_net_base']/1e6:.2f}M",
+        ])
+    fills_5 = [[None] * 7 for _ in range(6)]
+    fills_5[3] = [GREEN_BG] * 7
+    s5.add_table(
+        6.72,
+        1.40,
+        [1.68, 0.63, 0.75, 0.62, 0.72, 0.83, 0.83],
+        [0.42, 0.42, 0.42, 0.42, 0.42, 0.42],
+        d_rows,
+        font_size=8.5,
+        cell_fills=fills_5,
+        alignments=["l", "r", "r", "r", "r", "r", "r"],
+    )
+
+    s5.add_card(
+        6.72,
+        4.12,
+        6.06,
+        2.68,
+        "How to Read Decile Economics Without Being Misled",
+        [
+            ("• Top-decile intensity (H2 check): Decile 1 holds 476.3 excess days/100 stays (6.7x Deciles 8–10 at 70.9/100) and 55.3% post-acute discharges (SNF/HHA/rehab).", 9.3, False, SLATE),
+            ("• Top 30% combined (D1–D3): averages 52.5% post-acute rate vs. 29.0% in bottom 30%, directly guiding social-work SNF bed coordination.", 9.3, False, SLATE),
+            ("• Why CumTot reaches +$16.84M at 100%: WP1 Base assumptions (1.0d saved, 50% backfill) yield +$1,554/true prolonged vs. -$200/flag, so random screening looks profitable everywhere.", 9.3, True, NAVY),
+            ("• Incremental model lift (CumLift) peaks around 30%–70% (+$4.57M to +$4.70M) and drops to $0.00M if everyone is flagged.", 9.3, True, TERRA),
+        ],
+        accent=GREEN,
+    )
+    s5.add_footer("Source: 2023 Finger Lakes KPI Test Cohort (94,132 stays, Upper Bound HGB deciles)")
+    s5.finish()
+
+    # =========================================================================
+    # SLIDE 6: BUSINESS TRANSLATION, ERROR COSTS & DILUTION
+    # =========================================================================
+    s6 = deck.new_slide(6, bg_color=CREAM_BG, notes=notes.get(6, ""))
     s6.add_header(
-        "05 · BUSINESS TRANSLATION & ERROR COSTS (TASK 5)",
-        "A missed prolonged stay costs 7.8× more than a false alarm",
-        "Base Case returns +$9.37M/yr (+$4.32M over random), but positive ROI requires refilling freed beds.",
+        "CRISP-DM · Business Translation & Production Reality",
+        "FN Costs 7.8x FP in Base Case; Live Dilution Modestly Trims Lift",
+        "Translating confusion matrices into hospital operations under a 30% (~82 stays/day) social-work capacity limit.",
     )
+    s6.add_image(0.55, 1.40, 6.00, 5.40, FIG_DIR / "chart3_profit_and_error_costs.png")
 
     s6.add_card(
-        0.65, 1.44, 4.78, 2.04, "2023 CONFUSION MATRIX (TOP 30% = 28,240)",
+        6.72,
+        1.40,
+        6.06,
+        1.64,
+        "Error Cost Asymmetry (Base Case: 1.0d Saved, 50% Backfill)",
         [
-            ("TP = 9,664 caught · FP = 18,576 extra · FN = 13,280 · TN = 52,612", 9.2, True, NAVY),
-            ("• Cost of 1 False Positive (FP): $200 nurse review (~3h, zero harm).", 9.4, False, SLATE),
-            ("• Cost of 1 False Negative (FN): $1,554 foregone Base value ($375 cash + 50% × $2,359 bed refill) -> 7.8× FP (p* = 12.9%).", 9.4, True, TERRA),
+            ("• False Positive ($200 coordinator time; 18,416 UB stays): wastes screening effort on stays discharging normally.", 9.3, False, SLATE),
+            ("• False Negative ($1,554 expected lost value; 13,120 UB stays): misses true prolonged stay -> 7.8x costlier than FP (break-even p* = 12.9%).", 9.3, True, NAVY),
+        ],
+        accent=TERRA,
+    )
+    s6.add_card(
+        6.72,
+        3.18,
+        6.06,
+        1.70,
+        "Incremental Model Lift Over Random 30% (+$5.05M/yr)",
+        [
+            (f"• Upper Bound HGB: +${ub['test_lift_net_Base (1.0d, 50%)']/1e6:.2f}M/yr lift (+$9.62M total net; +{ub['extra_tp_over_random']:,} prolonged catches, -10.4 excess days/100 KPI stays).", 9.3, True, GREEN),
+            (f"• Lower Bound HGB: +${lb['test_lift_net_Base (1.0d, 50%)']/1e6:.2f}M/yr lift (+$8.17M total net; +{lb['extra_tp_over_random']:,} catches, -9.4 excess days/100 KPI stays).", 9.3, False, SLATE),
+        ],
+        accent=GREEN,
+    )
+    s6.add_card(
+        6.72,
+        5.02,
+        6.06,
+        1.78,
+        "Live Day-1 Dilution Check (All 99,880 Adult Admissions)",
+        [
+            (f"• At 07:00 AM we do not yet know which stays will end in KPI cells: 30% = {dil['upper_bound']['total_day1_flags_30pct']:,} annual flags ({dil['upper_bound']['daily_day1_flags']:.1f}/day).", 9.3, False, SLATE),
+            (f"• {dil['lower_bound']['flags_on_non_kpi_stays']:,}–{dil['upper_bound']['flags_on_non_kpi_stays']:,} flags land on non-KPI stays, trimming KPI recall to {dil['lower_bound']['kpi_recall_realized']*100:.1f}%–{dil['upper_bound']['kpi_recall_realized']*100:.1f}% and Base lift to +${dil['lower_bound']['lift_vs_random_base']/1e6:.2f}M–+${dil['upper_bound']['lift_vs_random_base']/1e6:.2f}M/yr.", 9.3, True, NAVY),
+        ],
+        accent=BLUE,
+    )
+    s6.add_footer("Source: 2023 Test KPI (94,132 stays) & All Adult Admissions (99,880 stays) | WP1 Financial Parameters")
+    s6.finish()
+
+    # =========================================================================
+    # SLIDE 7: EXPLAINABILITY
+    # =========================================================================
+    s7 = deck.new_slide(7, bg_color=CREAM_BG, notes=notes.get(7, ""))
+    s7.add_header(
+        "CRISP-DM · Explainability & Clinical Trust",
+        "Discharge DRG Drives 42.8%; Site Effect Consistent With H3",
+        "Global grouped permutation importance and local Shapley explanations keep every 07:00 AM flag auditable.",
+    )
+    s7.add_image(0.55, 1.40, 6.10, 5.40, FIG_DIR / "chart4_explainability.png")
+
+    g_top = exp["global_groups"][:4]
+    s7.add_card(
+        6.82,
+        1.40,
+        5.96,
+        2.44,
+        "Global Grouped Permutation Drivers (% of Upper-Bound Drop)",
+        [
+            (f"1. {g_top[0]['group']}: {g_top[0]['share_pct']:.1f}% (ΔAUC {g_top[0]['imp_mean']:.4f}) — reflects post-discharge coding & in-hospital complications.", 9.2, True, TERRA),
+            (f"2. {g_top[1]['group']}: {g_top[1]['share_pct']:.1f}% (ΔAUC {g_top[1]['imp_mean']:.4f}) — Emergency arrival vs. scheduled elective.", 9.2, False, SLATE),
+            (f"3. {g_top[2]['group']}: {g_top[2]['share_pct']:.1f}% (ΔAUC {g_top[2]['imp_mean']:.4f}) — consistent with H3 (site workflow & hub referral acuity).", 9.2, True, NAVY),
+            (f"4. Age ({g_top[3]['share_pct']:.1f}%), Payer (5.0%), ZIP & Sex (2.1%) complete the 100% profile.", 9.2, False, SLATE),
         ],
         accent=TERRA,
     )
 
-    t6_rows = [
-        ["WP1 Economic Scenario", "FN Gross", "Break-Even p*", "Selected HGB Net"],
-        ["Cash-Only (1.0d, 0%)", "$375", "53.3%", "-$2.02M / yr"],
-        ["Conservative (0.5d, 25%)", "$482", "41.5%", "-$0.99M / yr"],
-        ["Base Case (1.0d, 50%)", "$1,554", "12.9%", "+$9.37M / yr"],
-        ["Optimistic (1.5d, 75%)", "$3,216", "6.2%", "+$25.43M / yr"],
-    ]
-    s6.add_table(
-        0.65, 3.60, [1.80, 0.82, 0.98, 1.18], [0.38] + [0.39] * 4, t6_rows, font_size=9.0,
-        alignments=["l", "c", "c", "r"],
-        cell_fills={(1, 3): TERRA_LT, (2, 3): TERRA_LT, (3, 0): GREEN_BG, (3, 3): GREEN_BG, (4, 3): GREEN_BG},
-        cell_colors={(1, 3): TERRA, (2, 3): TERRA, (3, 3): GREEN, (4, 3): GREEN},
-    )
-
-    s6.add_text(0.65, 5.66, 4.78, 1.12, [
-        ("Staffing Cap vs. Bed-Refill Risk: ", 9.8, True, NAVY),
-        ("Because Base p* = 12.9%, Deciles 1–9 are all profitable, so 30% (~77 KPI flags/day across 45 staff) is a staffing cap. Under Cash-Only/Conservative, 34.2% precision sits below 41.5%–53.3% break-even.", 9.3, False, SLATE),
-    ], line_mult=1.15)
-
-    s6.add_image(5.58, 1.44, 7.10, 4.38, FIG_DIR / "chart3_profit_and_error_costs.png")
-    s6.add_text(5.58, 5.96, 7.10, 0.80, [
-        ("Pure Targeting Lift: ", 10.0, True, NAVY),
-        ("Random 30% flagging yields +$5.05M/yr in the Base case; HistGradientBoosting adds +$4.32M/yr in pure targeting value using existing admission data.", 9.7, False, SLATE),
-    ], line_mult=1.16)
-
-    s6.add_footer("Verified WP1 2023 constants: ALOS = 6.69d, avg stay cost = $18,777, variable cash = $375/d (16%), refilled bed margin = $2,359/d, flag = $200.")
-    slides.append(s6)
-
-    # =========================================================================
-    # SLIDE 7: EXPLAINABILITY — GLOBAL (H3) & LOCAL SHAPLEY (TASK 6)
-    # =========================================================================
-    s7 = DualSlide(
-        7,
-        notes="Task 6: True grouped permutation importance confirms H3 (19.5% hospital process share); exact grouped Shapley sums from 19.1% baseline.",
-    )
-    s7.add_header(
-        "06 · CLINICAL EXPLAINABILITY: GLOBAL & BEDSIDE SHAPLEY (TASK 6)",
-        "Diagnosis (42%), Arrival (22%) and Hospital Process (20%) drive risk",
-        "True grouped permutation confirms WP1 H3; exact grouped Shapley gives additive bedside reason codes.",
-    )
-
+    hi = exp["local_high_risk"]
+    lo = exp["local_low_risk"]
     s7.add_card(
-        0.65, 1.44, 4.68, 2.38, "GLOBAL GROUPED PERMUTATION (20,000 STAYS)",
+        6.82,
+        4.00,
+        5.96,
+        2.80,
+        "Local Shapley Explanations (19.2% Training Baseline)",
         [
-            ("• Provisional Diagnosis & Severity: 41.8% (ΔAUC 0.0727)", 9.8, True, NAVY),
-            ("• Unplanned ED / Arrival Channel: 21.6% (ΔAUC 0.0376)", 9.8, True, BLUE),
-            ("• Hospital Identity: 19.5% (ΔAUC 0.0339) -> Confirms H3", 9.8, True, TERRA),
-            ("  Site discharge workflows predict delays beyond illness mix.", 9.4, False, SLATE),
-            ("• Age (7.8%), Payer (6.7%), 3-Digit ZIP & Sex (2.5%)", 9.5, False, SLATE),
+            (f"High-Risk Stay -> {hi['pred_prob']*100:.1f}% Predicted (Actual: {hi['actual_los']}d -> SNF)", 9.8, True, TERRA),
+            ("Age 70+, ED Medicare at Strong Memorial (DRG 310, Sev 3): +13.5 pp DRG/Sev, +5.8 pp ED, +4.4 pp ZIP/Sex, +3.5 pp Hub, +2.2 pp Medicare, +2.0 pp Age.", 9.1, False, SLATE),
+            (f"Low-Risk Stay -> {lo['pred_prob']*100:.1f}% Predicted (Actual: {lo['actual_los']}d -> Home)", 9.8, True, GREEN),
+            ("Age 30–49, Elective Private at Noyes (DRG 519, Sev 1): -10.7 pp Elective, -2.2 pp Age, -1.4 pp DRG/Sev, -1.3 pp Site, -0.9 pp Payer.", 9.1, False, SLATE),
         ],
-        accent=NAVY,
+        accent=BLUE,
     )
-
-    hi = R["explainability"]["local_high_risk"]
-    lo = R["explainability"]["local_low_risk"]
-    s7.add_card(
-        0.65, 3.98, 4.68, 2.78, "EXACT ADDITIVE SHAPLEY (BASELINE = 19.1%)",
-        [
-            (f"Flagged (64.7%): 70+, Emergency ED, Medicare", 9.8, True, TERRA),
-            (f"Strong Memorial · DRG {hi['drg']} (Bowel Surg, Sev {hi['severity']})", 9.4, False, SLATE),
-            ("  +34.7 Diagnosis · +5.0 ED · +3.7 Hub · +1.6 Payer · +1.5 Age", 9.3, True, NAVY),
-            (f"  Outcome: {hi['actual_los']}d (P75=9d -> 26 excess d) -> Skilled Nursing Home.", 9.4, False, GREEN),
-            ("", 3.0, False, SLATE),
-            (f"Unflagged (4.2%): 30–49, Elective, Private Ins., Noyes", 9.8, True, BLUE),
-            (f"  DRG {lo['drg']} Sev 1 (-8.5 Diag, -3.5 Elective) -> 1d Home.", 9.4, False, SLATE),
-        ],
-        accent=TERRA, fill=TERRA_LT,
-    )
-
-    s7.add_image(5.48, 1.44, 7.20, 4.38, FIG_DIR / "chart4_explainability.png")
-    s7.add_text(5.48, 5.96, 7.20, 0.80, [
-        ("Clinician Challengeability: ", 10.0, True, NAVY),
-        ("Every 07:00 AM alert displays the exact percentage-point shifts summing from the 19.1% regional baseline, letting nurses audit or override any score.", 9.7, False, SLATE),
-    ], line_mult=1.16)
-
-    s7.add_footer("Global: joint column permutation per group (5 repeats, n=20,000). Local: exact 2^6 = 64 coalition Shapley values vs. 2018 training cohort.")
-    slides.append(s7)
+    s7.add_footer("Source: Grouped Permutation on 2023 Test (15,000 sample) & Shapley Contributions on Refitted HGB")
+    s7.finish()
 
     # =========================================================================
-    # SLIDE 8: DAY-1 RISK PROFILE, FAIRNESS CHECK & SPARCS CEILING (TASKS 6 & 8)
+    # SLIDE 8: DESCRIPTIVE SUBGROUP CHECK & SCALABILITY
     # =========================================================================
-    s8 = DualSlide(
-        8,
-        notes="Post-hoc fairness check (race/ethnicity excluded from training) shows zero racial under-serving and flags Medicaid age-payer gap for WP4.",
-    )
+    s8 = deck.new_slide(8, bg_color=CREAM_BG, notes=notes.get(8, ""))
     s8.add_header(
-        "07 · SUBGROUP FAIRNESS & PUBLIC-DATA CEILING (TASKS 6 & 8)",
-        "Zero racial under-serving; Medicaid gap points to WP2 SNF bed feed",
-        "Race and ethnicity are excluded from training and audited post-hoc across all 94,132 test stays.",
+        "Monitoring · Descriptive Subgroups & Engineering Scale",
+        "No Sign of Racial Under-Flagging; NY Scales to 96s / 52ms",
+        "Monitoring subgroup burden vs. flagging behavior alongside FL and NY Statewide training/scoring benchmarks.",
     )
+    s8.add_image(0.55, 1.40, 6.00, 5.40, FIG_DIR / "chart5_fairness_and_drift.png")
 
+    race_map = {r["group"]: r for r in fair["race"]}
+    pay_map = {p["group"]: p for p in fair["payer"]}
     s8.add_card(
-        0.65, 1.44, 4.68, 2.74, "POST-HOC FAIRNESS CHECK (RACE HELD OUT)",
+        6.72,
+        1.40,
+        6.06,
+        2.82,
+        "Descriptive Subgroup Check (2023 Test — Not Causal Proof)",
         [
-            ("• Racial Equity Confirmed:", 10.0, True, GREEN),
-            ("  Black patients face higher prolonged rates (28.0% vs. 23.8% White; 287.6 vs. 174.6 excess days/100) and receive higher flag rates (35.7% vs. 28.9%) and recall (47.2% vs. 40.8%).", 9.5, False, SLATE),
-            ("• Medicaid Age–Payer Caveat:", 10.0, True, AMBER),
-            ("  Medicaid has high excess days (212.1/100) but lower recall (38.4% vs. 45.5% Medicare) because 50.0% of adult Medicaid stays are under age 50.", 9.5, False, SLATE),
+            (f"• Black / African American ({race_map['Black/African American']['base_prolonged_rate']*100:.1f}% prolonged, {race_map['Black/African American']['excess_per_100']:.1f} exc/100): {race_map['Black/African American']['flag_rate']*100:.1f}% flag rate, {race_map['Black/African American']['recall_at_cutoff']*100:.1f}% recall.", 9.2, False, SLATE),
+            (f"• White ({race_map['White']['base_prolonged_rate']*100:.1f}%, {race_map['White']['excess_per_100']:.1f}/100): {race_map['White']['flag_rate']*100:.1f}% flag, {race_map['White']['recall_at_cutoff']*100:.1f}% rec; Other Race: {race_map['Other Race']['flag_rate']*100:.1f}% flag, {race_map['Other Race']['recall_at_cutoff']*100:.1f}% rec.", 9.2, False, SLATE),
+            ("-> No descriptive sign of racial under-flagging (higher-burden group is flagged proportionally more often).", 9.2, True, GREEN),
+            (f"• Payer gap to watch: Medicaid carries {pay_map['Medicaid']['excess_per_100']:.1f} exc/100 yet gets {pay_map['Medicaid']['flag_rate']*100:.1f}% flags ({pay_map['Medicaid']['recall_at_cutoff']*100:.1f}% rec vs. Medicare {pay_map['Medicare']['recall_at_cutoff']*100:.1f}%) because SPARCS omits housing/social flags.", 9.1, True, AMBER),
         ],
         accent=GREEN,
     )
 
     s8.add_card(
-        0.65, 4.34, 4.68, 2.42, "WHY PUBLIC SPARCS STOPS AT 42.1% RECALL",
+        6.72,
+        4.38,
+        6.06,
+        2.42,
+        "O(n * d) Compute Scalability (Finger Lakes -> NY Statewide)",
         [
-            ("Missing Day-1 signals already designed in WP2:", 10.0, True, NAVY),
-            ("1. lives_alone_flag & prior_nursing_home_flag (extracted on-prem from Day-1 nursing intake notes).", 9.5, False, SLATE),
-            ("2. open_snf_beds_nearby (06:00 AM Health Data NY feed uhyy-xp9s, including Medicaid-accepting SNF beds).", 9.5, False, SLATE),
-            ("Wiring both in the 4-hospital pilot directly targets WP1's 65% goal and Medicaid parity.", 9.5, True, BLUE),
+            (f"• Finger Lakes (11 sites, {sc['fl_refit_rows']:,} train rows): refits in {sc['fl_refit_sec']:.2f}s; scores {sc['fl_daily_rows']} daily stays end-to-end in {sc['fl_daily_e2e_ms']:.1f} ms.", 9.3, False, SLATE),
+            (f"• NY Statewide (all hospitals, {sc['ny_2023_adult_rows']:,} train rows): trains in {sc['ny_train_sec']:.1f}s ({sc['ny_train_peak_mb']:.0f} MB peak RAM); scores {sc['ny_daily_rows']:,} daily stays in {sc['ny_daily_e2e_ms']:.1f} ms.", 9.3, True, NAVY),
+            ("• Leaves ample headroom inside WP2's 06:30–07:00 AM batch window even with 10x EHR text/SNF feature growth.", 9.2, False, SLATE),
         ],
-        accent=BLUE, fill=BLUE_LT,
+        accent=BLUE,
     )
-
-    s8.add_image(5.48, 1.44, 7.20, 4.38, FIG_DIR / "chart5_fairness_and_drift.png")
-    s8.add_text(5.48, 5.96, 7.20, 0.80, [
-        ("Governance Rule: ", 10.0, True, NAVY),
-        ("Monthly audits on FCT_COMPLETED_STAY track recall and flag rates across race and payer groups alongside overall KPI reduction.", 9.7, False, SLATE),
-    ], line_mult=1.16)
-
-    s8.add_footer("Aligned with WP1 Step 8 fairness baseline (287.6 Black vs. 174.6 White excess days/100) and WP2 FCT_DAY1_WORKLIST schema.")
-    slides.append(s8)
+    s8.add_footer("Source: 2023 Finger Lakes Subgroup Audit (94,132 stays) & NY Statewide Histogram Benchmark (1.47M stays)")
+    s8.finish()
 
     # =========================================================================
-    # SLIDE 9: SCALABILITY & PRODUCTION OPERATION (TASK 7)
+    # SLIDE 9: SCENARIO UNCERTAINTY & SENSITIVITY MATRIX
     # =========================================================================
-    s9 = DualSlide(
-        9,
-        notes="Task 7: End-to-end CPU benchmarks aligned with WP2 volumes (275/day FL; 1,471,788/yr ≈ 4,030/day NY State) and PostgreSQL <15 ms reads.",
-    )
+    s9 = deck.new_slide(9, bg_color=CREAM_BG, notes=notes.get(9, ""))
     s9.add_header(
-        "08 · SCALABILITY & DAY-TO-DAY OPERATION (TASK 7)",
-        "Millisecond 06:30 scoring scales to all 1.47M NY adult stays",
-        "Measured end-to-end CPU benchmarks (encoding + scoring) and database serving aligned with WP2.",
+        "Financial Uncertainty & Assumption Sensitivity",
+        "Operational Bed Backfill Swings Total Value From -$2.31M to +$25.95M",
+        "Bootstrap 95% CIs stay strictly on statistical metrics (AUC/Recall) — scenario analysis captures operational uncertainty.",
+    )
+    s9.add_rect(0.55, 1.38, 12.23, 0.68, fill=AMBER_BG, border=AMBER, border_w=0.9, rounded=True)
+    s9.add_text(
+        0.72,
+        1.44,
+        11.90,
+        0.56,
+        [
+            (
+                "Why we removed bootstrap 95% CIs from dollar estimates: sampling noise over 94,132 test stays is tiny (+/-0.005 AUC), whereas real-world bed backfill (0% to 75%) and days saved (0.5d to 1.5d) drive nearly a $28M swing across scenarios.",
+                9.7,
+                True,
+                NAVY,
+            )
+        ],
+        valign="m",
     )
 
-    s9.add_stat_card(
-        0.65, 1.44, 3.85, 1.60, f"{sc['fl_daily_e2e_ms']:.1f} ms",
-        "Daily FL Batch (275 stays)",
-        f"All NY State (4,030/day): {sc['ny_daily_e2e_ms']:.1f} ms\nIncludes feature encoding + predict_proba",
-        fill=NAVY, stat_color=PEACH,
-    )
-    s9.add_stat_card(
-        4.74, 1.44, 3.85, 1.60, f"{sc['fl_train_sec']:.2f} s",
-        "FL Retrain (111,559 stays)",
-        f"All NY 2023 (1,471,788 stays): {sc['ny_train_sec']:.1f} s\nSingle standard CPU container (no GPU)",
-        fill=BLUE, stat_color=CARD_BG,
-    )
-    s9.add_stat_card(
-        8.83, 1.44, 3.85, 1.60, f"{sc['ny_train_peak_mb']:.0f} MB",
-        "Peak RAM (1.47M NY stays)",
-        "45–600 case managers read pre-scored\nPostgreSQL worklist in <15 ms at 07:00",
-        fill=TERRA, stat_color=CARD_BG,
-    )
-
-    t9_rows = [
-        ["Operational Dimension", "Finger Lakes (17 Hospitals)", "All NY State (~200 Hospitals)", "Fit with WP2 Architecture"],
-        ["Annual Adult Stays (WP2)", "99,880 / yr (~275 / day)", "1,471,788 / yr (~4,030 / day)", "Matches WP2 Section 7 sizing"],
-        ["Annual Model Retraining", f"111,559 rows -> {sc['fl_train_sec']:.2f} s", f"1,471,788 rows -> {sc['ny_train_sec']:.1f} s ({sc['ny_train_peak_mb']:.0f} MB)", "Single CPU container; WP2 PySpark handles multi-year notes"],
-        ["06:30 AM Batch Scoring", f"275 stays -> {sc['fl_daily_e2e_ms']:.1f} ms", f"4,030 stays -> {sc['ny_daily_e2e_ms']:.1f} ms", "Completes well inside 06:30–07:00 AM SLA"],
-        ["07:00 AM User Concurrency", "~45 case managers", "~600 case managers", "Pre-written to on-prem PostgreSQL (<15 ms B-Tree read)"],
+    sc_defs = [
+        ("Cash-Only (0% refill)", "1.0d saved · 0% backfill · p* = 53.3%"),
+        ("Conservative (0.5d, 25%)", "0.5d saved · 25% backfill · p* = 41.5%"),
+        ("Base (1.0d, 50%)", "1.0d saved · 50% backfill · p* = 12.9%"),
+        ("Optimistic (1.5d, 75%)", "1.5d saved · 75% backfill · p* = 6.2%"),
     ]
-    s9.add_table(0.65, 3.24, [2.45, 2.65, 2.85, 4.08], [0.42] + [0.45] * 4, t9_rows, font_size=9.1, alignments=["l", "c", "c", "l"])
+    def fmt_m(val: float) -> str:
+        return f"+${val/1e6:.2f}M" if val >= 0 else f"-${abs(val)/1e6:.2f}M"
+
+    s9_rows = [["Economic Scenario", "Assumptions & Break-Even", "Random 30% Tot", "LB Lift vs Rand", "LB Total Net", "UB Lift vs Rand", "UB Total Net"]]
+    for sk, desc in sc_defs:
+        s9_rows.append([
+            sk,
+            desc,
+            fmt_m(r30["net"][sk]),
+            fmt_m(lb[f"test_lift_net_{sk}"]),
+            fmt_m(lb[f"test_net_{sk}"]),
+            fmt_m(ub[f"test_lift_net_{sk}"]),
+            fmt_m(ub[f"test_net_{sk}"]),
+        ])
+    fills_9 = [[None] * 7 for _ in range(5)]
+    fills_9[1] = [TERRA_LT] * 7
+    fills_9[3] = [GREEN_BG] * 7
+    s9.add_table(
+        0.55,
+        2.20,
+        [2.20, 3.05, 1.45, 1.38, 1.38, 1.38, 1.39],
+        [0.44, 0.44, 0.44, 0.44, 0.44],
+        s9_rows,
+        font_size=8.9,
+        cell_fills=fills_9,
+        alignments=["l", "l", "r", "r", "r", "r", "r"],
+    )
 
     s9.add_card(
-        0.65, 5.62, 12.03, 1.16, "MONITORING & RETRAINING CADENCE",
+        0.55,
+        4.66,
+        5.98,
+        2.14,
+        "Model Lift Remains Positive Even When Cash-Only Loses",
         [
-            ("• Daily (06:15–06:30 AM): WP2 dbt gates check completeness & freshness before writing top-30% hospital ranks to FCT_DAY1_WORKLIST.", 9.6, False, SLATE),
-            ("• Monthly & Annual: Track realized KPI, precision/recall, and race/Medicaid parity in FCT_COMPLETED_STAY; retrain annually on frozen 2017 DIM_DRG_RULER.", 9.6, False, SLATE),
+            ("• If saved beds stay empty (0% backfill), fixed hospital overhead stays constant and the program spends more on screening than it recovers in variable supply savings (-$1.96M to -$2.31M total net).", 9.4, False, SLATE),
+            ("• Even in Cash-Only, predictive targeting cuts losses by +$0.75M to +$1.10M vs. random 30% (-$3.07M), proving selection quality is positive across every scenario.", 9.4, True, NAVY),
         ],
-        accent=GREEN, fill=MUTED_CARD,
+        accent=TERRA,
     )
-    s9.add_footer("Benchmarked directly on WP1 Parquet datasets in Python / scikit-learn (tracemalloc peak memory, end-to-end OrdinalEncoder + HistGradientBoosting).")
-    slides.append(s9)
+    s9.add_card(
+        6.80,
+        4.66,
+        5.98,
+        2.14,
+        "Decision Implication for Finance & Hospital COO",
+        [
+            ("• Statistical precision does not validate operational backfill: a 95% statistical CI around $9.62M would hide the real risk (0% vs. 50% backfill).", 9.4, False, SLATE),
+            ("• That is why measuring true ED boarding reduction / bed backfill rate is a primary KPI of our 90-day 4-hub pilot before full deployment.", 9.4, True, GREEN),
+        ],
+        accent=BLUE,
+    )
+    s9.add_footer("Source: 2023 Finger Lakes KPI Cohort (94,132 stays) across WP1's 4 Operational Sensitivity Scenarios")
+    s9.finish()
 
     # =========================================================================
-    # SLIDE 10: UNCERTAINTY, RECOMMENDATION (IMPROVE) & DECISION-OWNER Q&A
+    # SLIDE 10: RECOMMENDATION (IMPROVE) & 90-DAY PILOT ROADMAP
     # =========================================================================
-    s10 = DualSlide(
-        10,
-        notes="Task 8: Recommendation IMPROVE via 90-day pilot in 4 Rochester hubs (+$7.51M/yr Base, 89.3% excess days) with explicit Go/No-Go gates and Q&A.",
-    )
+    s10 = deck.new_slide(10, bg_color=CREAM_BG, notes=notes.get(10, ""))
     s10.add_header(
-        "09 · UNCERTAINTY, RECOMMENDATION & OWNER Q&A (TASK 8)",
-        "Recommendation: IMPROVE via a 90-day pilot in 4 Rochester hubs",
-        "Economic bed-refill assumptions outweigh statistical noise by 50× — pilot in high-occupancy hubs first.",
+        "CRISP-DM · Final Decision & Execution Roadmap",
+        "Recommendation: IMPROVE via a 90-Day 4-Hospital Rochester Hub Pilot",
+        "Targeting 76.2% of regional stays and 89.3% of excess days to close the Day-1 feature gap and verify backfill.",
     )
-
-    s10.add_rect(0.65, 1.42, 4.92, 0.50, fill=TERRA, border=None, border_w=0, rounded=True)
-    s10.add_text(0.80, 1.47, 4.62, 0.40, [("VERDICT: IMPROVE (90-DAY PILOT -> GATED ROLLOUT)", 10.6, True, CARD_BG, FONT_SANS)], valign="m")
+    s10.add_image(0.55, 1.40, 6.00, 5.40, FIG_DIR / "chart6_uncertainty_and_roadmap.png")
 
     s10.add_card(
-        0.65, 2.02, 4.92, 2.38, "4-HOSPITAL ROCHESTER PILOT (89.3% OF DELAYS)",
+        6.72,
+        1.40,
+        6.06,
+        1.52,
+        "Gate Decision: IMPROVE (Not Full Region-Wide Deploy)",
         [
-            ("Strong Memorial, Rochester General, Unity & Highland = 76.2% of stays (71,754) and +$7.51M/yr Base net value:", 9.3, True, NAVY),
-            ("1. Days 1–30 (Silent Shadow): Wire EDIS, lives_alone_flag, prior_nursing_home_flag & open_snf_beds_nearby (SLA >=99%, AUC >=0.68).", 9.2, False, SLATE),
-            ("2. Days 31–90 (Controlled Wards): Test 07:00 list + Shapley reasons vs. matched control wards (measures H4).", 9.2, False, SLATE),
-            ("3. Day-90 Gate: Scale to 17 sites if uptake >=75%, precision >=42%, saved >=0.5d/stay & refill >=40%.", 9.2, True, GREEN),
+            ("• WP1 H1 goal (>=65% recall @ 30%) is NOT MET (38.8%–42.8% KPI; 38.3%–42.3% live).", 9.3, True, TERRA),
+            ("• Upgrading requires replacing discharge-coded DRG/Severity proxies with live Day-1 clinical & social feeds before all-11-site rollout.", 9.2, False, SLATE),
         ],
-        accent=GREEN, fill=GREEN_BG, pad=0.13,
+        accent=TERRA,
     )
-
     s10.add_card(
-        0.65, 4.50, 4.92, 2.28, "THE DECISION OWNER'S 3 QUESTIONS",
+        6.72,
+        3.06,
+        6.06,
+        1.62,
+        "4 Rochester Hubs Scope (Strong, RGH, Highland, Unity)",
         [
-            ("1. Impact & Risk: KPI 192.8 -> 182.5; +$9.37M/yr Base (CI $9.13–$9.62M), -$2.02M if 0% bed refill.", 9.1, False, SLATE),
-            ("2. Validation & Errors: 2018->2019->2023 split; 34.2% precision (65.8% $200 FPs; FN costs 7.8× FP).", 9.1, False, SLATE),
-            ("3. Clinical Logic: Diagnosis (41.8%), ED Arrival (21.6%), Hospital (19.5%, H3) + bedside Shapley.", 9.1, False, SLATE),
+            (f"• Covers {p4['stays_share']*100:.1f}% of regional volume ({p4['eval_upper_30']['n']:,} stays) and {p4['excess_share']*100:.1f}% of excess days ({p4['eval_upper_30']['total_excess_days']:,.0f} days).", 9.2, False, SLATE),
+            (f"• Pilot Base economics: Random +${p4['random_30_net_base']/1e6:.2f}M/yr | Lower Bound +${p4['lift_base_lower']/1e6:.2f}M lift ({p4['eval_lower_30']['recall_at_30']*100:.1f}% rec) | Upper Bound +${p4['lift_base_upper']/1e6:.2f}M lift ({p4['eval_upper_30']['recall_at_30']*100:.1f}% rec).", 9.2, True, NAVY),
         ],
-        accent=NAVY, pad=0.13,
+        accent=BLUE,
     )
+    s10.add_card(
+        6.72,
+        4.82,
+        6.06,
+        1.98,
+        "90-Day Pilot Execution & Go / No-Go Criteria",
+        [
+            ("• Days 1–45 (Data & Retrain): connect live ED triage text, lives_alone_flag, prior_nursing_home_flag, and open_snf_beds_nearby into FCT_DAY1_WORKLIST.", 9.2, False, SLATE),
+            ("• Days 46–90 (Shadow & A/B Trial): run 07:00 AM <=30% worklist; log social-work action times and audit true LOS reduction & bed backfill on FCT_COMPLETED_STAY.", 9.2, False, SLATE),
+            ("• Promote to all 11 hospitals ONLY if pilot Day-1 recall improves meaningfully toward H1 and empirical backfill confirms net positive ROI.", 9.2, True, GREEN),
+        ],
+        accent=GREEN,
+    )
+    s10.add_footer("Source: 4 Rochester Hubs 2023 Test Slice & WP2/WP3 Implementation Plan")
+    s10.finish()
 
-    s10.add_image(5.72, 1.42, 6.96, 4.38, FIG_DIR / "chart6_uncertainty_and_roadmap.png")
-    s10.add_text(5.72, 5.94, 6.96, 0.82, [
-        ("Why IMPROVE (Not Full Deploy, Not Stop): ", 10.0, True, NAVY),
-        ("Current Day-1 data already clears Base break-even by +$9.37M/yr, while wiring WP2's EHR & SNF signals in the 4 Rochester hubs closes the gap toward WP1's 176.9 KPI target.", 9.6, False, SLATE),
-    ], line_mult=1.16)
-
-    s10.add_footer("Selected HistGradientBoosting 95% Bootstrap CI (200 resamples): AUC [0.629, 0.637], Recall@30% [41.5%, 42.7%], Post-KPI [182.3, 182.7].")
-    slides.append(s10)
-
-    return slides
-
-
-def main():
-    slides = build_slides()
-    assert len(slides) == 10, f"Expected 10 slides, got {len(slides)}"
-
-    prs = Presentation()
-    prs.slide_width = Inches(SLIDE_W)
-    prs.slide_height = Inches(SLIDE_H)
-    blank_layout = prs.slide_layouts[6]
-    for s in slides:
-        s.write_to_pptx(prs, blank_layout)
-    prs.save(OUT_PPTX)
-
-    with PdfPages(OUT_PDF) as pdf:
-        for s in slides:
-            s.render_to_pdf(pdf)
-
-    print(f"Generated {len(slides)} slides cleanly:\n  - {OUT_PPTX}\n  - {OUT_PDF}")
+    deck.close()
+    print(f"Saved PPTX: {OUT_PPTX}")
+    print(f"Saved PDF:  {OUT_PDF}")
 
 
 if __name__ == "__main__":
-    main()
+    build_deck()
