@@ -80,7 +80,7 @@ These speaker notes accompany the simplified 10-slide presentation (`WP3 – Dat
 
 ## Slide 10 — 4.9. Recommendation
 **Talking Points (~55 seconds):**
-- Our recommendation is **`IMPROVE` via a 90-day pilot in the 4 main Rochester hospitals** (`Strong Memorial`, `Rochester General`, `Highland`, `Unity`) — not a full 11-hospital rollout yet, and not stop.
+- Our recommendation is **`IMPROVE` via a 90-day pilot in the 4 main Rochester hospitals** (`Strong Memorial`, `Rochester General`, `Highland`, `Unity`) — not a full 17-hospital rollout yet, and not stop.
 - Those 4 hubs handle **`76%` of regional patients** and **`89%` of all excess bed-days**, so we test where almost the entire problem sits.
 - **Days 1–45:** Connect live Day-1 Emergency notes, living-alone status, prior nursing-home stays, and open nursing-home beds nearby, retraining without post-discharge proxies.
-- **Days 46–90:** Run the `07:00 AM` top-30% list live on the wards and measure real days saved and bed reuse. Expand to all 11 hospitals **only if** recall moves toward `65%` and net savings are confirmed.
+- **Days 46–90:** Run the `07:00 AM` top-30% list live on the wards and measure real days saved and bed reuse. Expand to all 17 hospitals **only if** recall moves toward `65%` and net savings are confirmed.

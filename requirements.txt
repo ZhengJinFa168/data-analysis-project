@@ -3,6 +3,7 @@ pandas
 matplotlib
 seaborn
 pyarrow
+scikit-learn
 requests
 ipykernel
 jinja2

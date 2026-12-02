@@ -127,7 +127,7 @@
 
 ## Slide 8 — `4.7. Scalability` (`CRISP-DM · Deployment`)
 
-**Title:** Fast enough for 11 hospitals today — and all of New York tomorrow  
+**Title:** Fast enough for 17 hospitals today — and all of New York tomorrow  
 **Subtitle:** Measured training and morning scoring speed on standard hardware, with no expensive 24/7 AI servers.
 
 **Top 3 Key Numbers:**
@@ -159,15 +159,15 @@
 ## Slide 10 — `4.9. Recommendation` (`CRISP-DM · Deployment`)
 
 **Title:** Recommendation: IMPROVE with a 90-day pilot in 4 main hospitals  
-**Subtitle:** Do not deploy across all 11 hospitals yet — add missing Day-1 data and verify bed reuse first.
+**Subtitle:** Do not deploy across all 17 hospitals yet — add missing Day-1 data and verify bed reuse first.
 
 **Top Decision Banner:**
 - **Decision: `IMPROVE` via a 90-day pilot · not full rollout yet, not stop**
 - The model adds **+$3.1M–$4.6M/year** over random in the base case, **but catches only 39%–43%** of prolonged stays (below our **65% goal**). We upgrade and test it first where almost all delays happen.
 
 **Middle Scope Bar:**
-- **`4 Main Rochester Hospitals · 76% of patients · 89% of all excess bed-days`** | `7 Smaller Hospitals · 11% of excess days`
+- **`4 Main Rochester Hospitals · 76% of patients · 89% of all excess bed-days`** | `13 Smaller Hospitals · 11% of excess days`
 
 **Bottom 2 Pilot Steps:**
 - **Days 1–45 · Add Real Day-1 Data:** Connect **live Emergency notes**, whether the patient **lives alone**, **prior nursing-home stays**, and **open nursing-home beds nearby** — replacing post-discharge diagnosis proxies.
-- **Days 46–90 · Test Live & Go / No-Go:** Use the **07:00 AM top-30% list** in the **4 main hubs** and measure **actual days saved** and **bed reuse**. Roll out to all 11 hospitals **only if** accuracy moves toward **65%** and net savings are confirmed.
+- **Days 46–90 · Test Live & Go / No-Go:** Use the **07:00 AM top-30% list** in the **4 main hubs** and measure **actual days saved** and **bed reuse**. Roll out to all 17 hospitals **only if** accuracy moves toward **65%** and net savings are confirmed.

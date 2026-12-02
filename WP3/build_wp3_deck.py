@@ -32,7 +32,7 @@ SLIDE_FIG_DIR = WP3_DIR / "figures" / "slides"
 METRICS_PATH = WP3_DIR / "results" / "wp3_metrics.json"
 NOTES_PATH = WP3_DIR / "WP3_Presentation_Notes.md"
 OUT_PPTX = WP3_DIR / "WP3 – Data Science Modeling.pptx"
-OUT_PDF = WP3_DIR / "WP3 – Data Science Modeling.pdf"
+OUT_PDF = WP3_DIR / "TEAM_E_Zheng_Brugnera-WP3.pdf"
 
 SLIDE_W = 13.333333
 SLIDE_H = 7.50
@@ -1286,7 +1286,7 @@ def build_deck():
     s8 = deck.new_slide(8, bg_color=CREAM_BG, notes=notes.get(8, ""))
     s8.add_wp_header(
         "4.7 · SCALABILITY · CRISP-DM DEPLOYMENT",
-        "Fast enough for 11 hospitals today — and all of NY tomorrow",
+        "Fast enough for 17 hospitals today — and all of NY tomorrow",
         "Measured training and morning scoring times on standard hardware, with no expensive 24/7 servers.",
     )
 
@@ -1448,7 +1448,7 @@ def build_deck():
     s10.add_wp_header(
         "4.9 · RECOMMENDATION · CRISP-DM DEPLOYMENT",
         "Recommendation: IMPROVE via a 90-day pilot in 4 hubs",
-        "Do not roll out to all 11 hospitals yet — add missing Day-1 data and verify bed reuse first.",
+        "Do not roll out to all 17 hospitals yet — add missing Day-1 data and verify bed reuse first.",
     )
 
     # Top Decision Banner Card
@@ -1490,7 +1490,7 @@ def build_deck():
         3.54,
         w_comm - 0.12,
         0.48,
-        [("7 Smaller Sites · **11%**", 11.8, False, SLATE)],
+        [("13 Smaller Sites · **11%**", 11.8, False, SLATE)],
         align="c",
         valign="m",
     )
@@ -1518,7 +1518,7 @@ def build_deck():
         "DAYS 46–90 · LIVE TEST & GO / NO-GO",
         "Verify real savings on the ward",
         [
-            ("Use the **07:00 AM top-30% list** in the **4 main hubs** and measure **actual days saved** and **bed reuse**. Scale to all 11 sites **only if** accuracy nears **65%** and ROI is positive.", 13.2, False, SLATE),
+            ("Use the **07:00 AM top-30% list** in the **4 main hubs** and measure **actual days saved** and **bed reuse**. Scale to all 17 sites **only if** accuracy nears **65%** and ROI is positive.", 13.2, False, SLATE),
         ],
         kicker_col=GREEN,
         accent_left=GREEN,
