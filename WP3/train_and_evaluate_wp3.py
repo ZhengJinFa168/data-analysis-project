@@ -162,7 +162,7 @@ def standardize_stays(df: pd.DataFrame, ruler_df: pd.DataFrame, drg_p75: dict, s
 
     for col in [
         "age_group", "gender", "type_of_admission", "payment_typology_1",
-        "apr_medical_surgical", "race", "ethnicity", "patient_disposition",
+        "apr_medical_surgical", "patient_disposition",
     ]:
         out[col] = out[col].astype(str)
 
@@ -1009,23 +1009,21 @@ def main():
         hgb_clf, hgb_model["X_tr_hgb"], hgb_model["X_te_hgb"], fl23_kpi, data["drg_lk"], data["fac23"]
     )
 
-    # Descriptive Subgroup Check (race & ethnicity excluded from training)
-    print("\n--- Descriptive Subgroup Check on 2023 Test (Race Excluded from Training) ---")
+    # Descriptive Subgroup Check by payer
+    print("\n--- Descriptive Subgroup Check on 2023 Test (by Payer) ---")
     k_kpi = int(round(0.30 * len(fl23_kpi)))
     ord_kpi = np.argsort(-scores_te, kind="mergesort")
     flagged_kpi = np.zeros(len(fl23_kpi), dtype=int)
     flagged_kpi[ord_kpi[:k_kpi]] = 1
     audit_df = pd.DataFrame({
-        "race": fl23_kpi["race"].values,
         "payer": fl23_kpi["payment_typology_1"].values,
         "prolonged": fl23_kpi["prolonged"].values,
         "excess_days": fl23_kpi["excess_days"].values,
         "flagged": flagged_kpi,
     })
 
-    fairness = {"race": [], "payer": []}
+    fairness = {"payer": []}
     for grp_col, keep_vals in [
-        ("race", ["White", "Black/African American", "Other Race"]),
         ("payer", ["Medicare", "Medicaid", "Blue Cross/Blue Shield", "Private Health Insurance"]),
     ]:
         for val in keep_vals:
@@ -1505,13 +1503,12 @@ def generate_all_charts(R: dict, fl23_kpi: pd.DataFrame):
     ax1.set_title("A. Day-1 Input Profile on 2023 Stays (CRISP-DM Phase 2)", loc="left", fontsize=10.6)
     ax1.legend(loc="lower right", fontsize=8.0)
 
-    fair_rows = R["fairness"]["race"] + R["fairness"]["payer"][:2]
+    fair_rows = R["fairness"]["payer"]
     flabels = [
-        "Race: White",
-        "Race: Black",
-        "Race: Other",
-        "Payer: Medicare",
-        "Payer: Medicaid",
+        "Medicare",
+        "Medicaid",
+        "Blue Cross/Blue Shield",
+        "Private Insurance",
     ]
     yf = np.arange(len(flabels))
     f_flag = [100 * r["flag_rate"] for r in fair_rows]
@@ -1529,7 +1526,7 @@ def generate_all_charts(R: dict, fl23_kpi: pd.DataFrame):
     ax2.set_ylim(-1.15, len(flabels) - 0.35)
     ax2.set_xlim(0, 62)
     ax2.set_xlabel("Percentage (%) at Top-30% Cutoff")
-    ax2.set_title("B. Descriptive Subgroup Check (Race Excluded)", loc="left", fontsize=10.6)
+    ax2.set_title("B. Descriptive Subgroup Check by Payer", loc="left", fontsize=10.6)
     ax2.legend(loc="lower right", fontsize=8.0)
 
     plt.tight_layout(pad=1.5)

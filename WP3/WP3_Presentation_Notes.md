@@ -58,7 +58,7 @@ These speaker notes accompany the simplified 10-slide presentation (`WP3 – Dat
 **Talking Points (~55 seconds):**
 - **Global drivers:** In the Upper Bound, **diagnosis and severity** drive `43%` of importance — which is also our biggest warning sign, since severity rises with in-hospital complications after Day 1. **Arrival channel** (Emergency vs. planned) accounts for `22%`, and **hospital identity** accounts for `18%` (consistent with WP1 `H3`: reflecting both slower discharge processes and complex cases at major hubs).
 - **Single-patient examples:** An older Emergency patient on Medicare at Strong Memorial scored `51%` risk (stayed `30` days, discharged to a nursing home), whereas a planned surgical patient aged `30–49` scored `2%` (went home in `1` day).
-- **Subgroup check:** Descriptive checks show **no sign of racial under-flagging** — Black patients have a higher prolonged-stay rate (`28%`) and are flagged more often (`36%`, catching `47%` of prolonged stays vs. `42%` for White patients). Medicaid patients are flagged less often (`25%`) because public data misses housing instability.
+- **Subgroup check:** Across insurance types, Medicare patients are flagged most often (`35%`, catching `45%` of their prolonged stays). Medicaid patients are flagged less often (`25%`) because public data misses housing instability.
 
 ---
 

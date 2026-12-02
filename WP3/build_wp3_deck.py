@@ -18,6 +18,8 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.image import imread
+from matplotlib.font_manager import FontProperties
+from matplotlib.textpath import TextToPath
 
 from pptx import Presentation
 from pptx.util import Inches, Pt
@@ -25,7 +27,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE
 
-WP3_DIR = Path("/Users/andreabrugnera/Documents/Andrea/UPM/Data Analysis/data-analysis-project/WP3")
+WP3_DIR = Path(__file__).resolve().parent
 SLIDE_FIG_DIR = WP3_DIR / "figures" / "slides"
 METRICS_PATH = WP3_DIR / "results" / "wp3_metrics.json"
 NOTES_PATH = WP3_DIR / "WP3_Presentation_Notes.md"
@@ -61,6 +63,10 @@ LIGHT_MUTED = "B9C3D1"
 
 FONT_SANS = "Public Sans"
 FONT_SERIF = "Source Serif 4"
+
+
+_TEXT_TO_PATH = TextToPath()
+_WIDTH_CACHE: dict = {}
 
 
 def hex_to_rgb(hex_str: str) -> RGBColor:
@@ -457,32 +463,17 @@ class DualSlide:
         plt.close(self.fig)
 
     def _measure_text_in(self, s: str, mpl_size: float, is_bold: bool, mpl_family: str) -> float:
+        """Width in inches from exact (unhinted) font metrics, matching what the PDF draws."""
         if not s:
             return 0.0
-        # Pad with 'I' anchors so Matplotlib never strips leading/trailing spaces
-        t1 = self.ax.text(
-            0,
-            0,
-            f"I{s}I",
-            fontsize=mpl_size,
-            fontweight="bold" if is_bold else "normal",
-            fontfamily=mpl_family,
-            parse_math=False,
-        )
-        t0 = self.ax.text(
-            0,
-            0,
-            "II",
-            fontsize=mpl_size,
-            fontweight="bold" if is_bold else "normal",
-            fontfamily=mpl_family,
-            parse_math=False,
-        )
-        w1 = t1.get_window_extent(renderer=self._renderer).width
-        w0 = t0.get_window_extent(renderer=self._renderer).width
-        t1.remove()
-        t0.remove()
-        return max(0.0, (w1 - w0) / self.fig.dpi)
+        key = (s, mpl_size, is_bold, mpl_family)
+        if key not in _WIDTH_CACHE:
+            prop = FontProperties(family=mpl_family, weight="bold" if is_bold else "normal", size=mpl_size)
+            # Pad with 'I' anchors so leading/trailing spaces are counted
+            w1, _, _ = _TEXT_TO_PATH.get_text_width_height_descent(f"I{s}I", prop, ismath=False)
+            w0, _, _ = _TEXT_TO_PATH.get_text_width_height_descent("II", prop, ismath=False)
+            _WIDTH_CACHE[key] = max(0.0, (w1 - w0) / 72.0)
+        return _WIDTH_CACHE[key]
 
     def add_rect(self, x, y, w, h, fill=CARD_BG, border=BORDER, border_w=0.9, rounded=True):
         shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE
@@ -575,7 +566,7 @@ class DualSlide:
                 tokens = []
                 for seg_txt, seg_bold in runs:
                     # Keep spaces attached as separate tokens so word wrap works cleanly
-                    parts = re.findall(r"\S+|\s+", seg_txt)
+                    parts = re.findall(r"[^ \t\n]+|[ \t\n]+", seg_txt)  # non-breaking spaces stay inside words
                     for tok in parts:
                         tokens.append((tok, seg_bold))
 
@@ -990,7 +981,7 @@ def build_deck():
         accent_left=AMBER,
     )
 
-    s2.add_wp_footer("Race and ethnicity are never used as model inputs — they are kept strictly to check fairness across groups.")
+    s2.add_wp_footer("Outcome fields recorded after discharge (length of stay, disposition, costs) are never used as model inputs.")
     s2.finish()
 
     # =========================================================================
@@ -1237,8 +1228,8 @@ def build_deck():
     s7 = deck.new_slide(7, bg_color=CREAM_BG, notes=notes.get(7, ""))
     s7.add_wp_header(
         "4.6 · EXPLAINABILITY & FAIRNESS · CRISP-DM EVALUATION",
-        "What drives the score — and how it treats patient groups",
-        "Clear reasons nurses can check on every patient, plus a descriptive check across race and insurance.",
+        "What drives the score",
+        "Clear reasons nurses can check on every patient, plus a descriptive check across insurance types.",
     )
 
     s7.add_image(MARGIN_X, 1.92, 5.60, 4.76, figs["s7"])
@@ -1254,7 +1245,7 @@ def build_deck():
         "MAIN LIMIT · WHY DIAGNOSIS WEIGHS 43%",
         "Diagnosis is coded at discharge",
         [
-            ("Severity rises with ward complications, so **43%** is **not fully known on Day 1**. The **18% hospital weight** reflects discharge speed and hub case mix.", 12.2, False, SLATE),
+            ("Severity rises with ward complications, so **43%** is **not fully known on Day\u00a01**. The **18% hospital weight** reflects discharge speed and hub case mix.", 12.2, False, SLATE),
         ],
         kicker_col=TERRA,
         accent_left=TERRA,
@@ -1277,10 +1268,10 @@ def build_deck():
         5.16,
         rw7,
         1.52,
-        "SUBGROUP FAIRNESS CHECK",
-        "No sign of racial under-flagging",
+        "SUBGROUP CHECK · INSURANCE",
+        "Medicaid patients are flagged less often",
         [
-            ("**Black patients** have more delays (**28%**) and are flagged **more often (36%)** than White patients (**29%**). **Medicaid** needs missing **housing flags**.", 12.2, False, SLATE),
+            ("**Medicare** patients are flagged most (**35%**). **Medicaid** patients are flagged less (**25%**) despite more excess days: public data lacks **housing flags**.", 12.2, False, SLATE),
         ],
         kicker_col=BLUE,
         accent_left=BLUE,
@@ -1362,12 +1353,11 @@ def build_deck():
     s9.add_wp_header(
         "4.8 · IMPACT AND UNCERTAINTY · CRISP-DM EVALUATION",
         "Net value ranges from -$2.3M to +$26M based on bed reuse",
-        "Why operational bed reuse — not statistical noise — drives the financial range.",
     )
 
     # Clean Horizontal Range Visual
-    s9.add_rect(MARGIN_X, 1.92, CONTENT_W, 1.84, fill=CARD_BG, border=BORDER, border_w=1.0, rounded=True)
-    bar_y = 2.86
+    s9.add_rect(MARGIN_X, 1.50, CONTENT_W, 2.04, fill=CARD_BG, border=BORDER, border_w=1.0, rounded=True)
+    bar_y = 2.54
     s9.add_rect(1.55, bar_y, 1.55, 0.22, fill=TERRA_LT, border=TERRA, border_w=0.8, rounded=False)
     s9.add_rect(3.10, bar_y, 8.65, 0.22, fill=BLUE_LT, border=BLUE, border_w=0.8, rounded=False)
 
@@ -1380,7 +1370,7 @@ def build_deck():
     s9.add_rect(5.82, bar_y - 0.09, 0.64, 0.40, fill=NAVY, border=NAVY, border_w=0, rounded=True)
     s9.add_text(
         4.30,
-        2.04,
+        1.72,
         3.70,
         0.62,
         [
@@ -1392,7 +1382,7 @@ def build_deck():
 
     s9.add_text(
         1.05,
-        2.12,
+        1.80,
         2.05,
         0.56,
         [("-$2.3M", 16.0, True, TERRA, FONT_SERIF), ("Worst: empty beds (0%)", 10.2, False, SLATE)],
@@ -1400,7 +1390,7 @@ def build_deck():
     )
     s9.add_text(
         10.10,
-        2.12,
+        1.80,
         2.20,
         0.56,
         [("+$26.0M", 16.0, True, BLUE, FONT_SERIF), ("Best: 75% beds reused", 10.2, False, SLATE)],
@@ -1410,9 +1400,9 @@ def build_deck():
     # Bottom 3 Clear, Large-Font Cards
     s9.add_wp_card(
         MARGIN_X,
-        3.98,
+        3.76,
         cw8,
-        2.70,
+        2.92,
         "WHY THE RANGE IS WIDE",
         "Depends on reusing freed beds",
         [
@@ -1423,9 +1413,9 @@ def build_deck():
     )
     s9.add_wp_card(
         MARGIN_X + cw8 + g8,
-        3.98,
+        3.76,
         cw8,
-        2.70,
+        2.92,
         "VALUE OF THE MODEL",
         "Beats random in all 4 scenarios",
         [
@@ -1436,9 +1426,9 @@ def build_deck():
     )
     s9.add_wp_card(
         MARGIN_X + 2 * (cw8 + g8),
-        3.98,
+        3.76,
         cw8,
-        2.70,
+        2.92,
         "HOW WE NARROW IT",
         "Measure bed reuse in a pilot",
         [

@@ -7,7 +7,7 @@ from pathlib import Path
 import nbformat as nbf
 from nbclient import NotebookClient
 
-WP3_DIR = Path("/Users/andreabrugnera/Documents/Andrea/UPM/Data Analysis/data-analysis-project/WP3")
+WP3_DIR = Path(__file__).resolve().parent
 NB_PATH = WP3_DIR / "WP3_Data_Science_Modeling.ipynb"
 
 
@@ -279,7 +279,7 @@ display(Image(filename=str(WP3_DIR / "figures" / "chart4_explainability.png"), w
         md_cell(
             """
 ## 7. Descriptive Subgroup Monitoring & Statewide Scalability
-Descriptive race comparisons show higher prolonged burden (`28.0%`, `287.6`/100) receiving higher top-30% flag rates (`35.7%`, `47.2%` recall) for Black/African American stays, showing **no descriptive sign of racial under-flagging**. Medicaid stays show elevated excess days (`212.1`/100) alongside lower flag rates (`24.6%`, `38.7%` recall) because SPARCS lacks housing and Day-1 social indicators.
+Across payers, Medicare stays receive the highest top-30% flag rate (`34.5%`, `45.3%` recall). Medicaid stays show elevated excess days (`212.1`/100) alongside lower flag rates (`24.6%`, `38.7%` recall) because SPARCS lacks housing and Day-1 social indicators.
             """
         )
     )
@@ -288,8 +288,6 @@ Descriptive race comparisons show higher prolonged burden (`28.0%`, `287.6`/100)
         code_cell(
             """
 fair = metrics["fairness"]
-print("Race breakdown:")
-display(pd.DataFrame(fair["race"]))
 print("Payer breakdown:")
 display(pd.DataFrame(fair["payer"]))
 

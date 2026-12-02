@@ -55,7 +55,7 @@ Profiling inputs across the `2018+2019` refit cohort (`223,694` stays) and unsee
 **Critical Coding Limitation (Why We Report a Bounded Interval):** In public SPARCS, `apr_drg_code` and especially `apr_severity_of_illness_code` (`1–4`) are **coded after discharge**, not recorded by the ED on Day 1. APR severity increases when a patient develops complications *during* the hospital stay (partial look-ahead), and WP2 established a `15–20%` shift between initial and final diagnosis. We therefore bound true Day-1 performance between two transparent models:
 - **Strict Day-1 Lower Bound (8 features, zero diagnosis):** `permanent_facility_id`, `type_of_admission`, `emergency_department_indicator`, `payment_typology_1`, `age_group`, `gender`, `zip_code_3_digits`, and `is_missing_zip` (100% available at admission).
 - **Discharge-DRG Upper Bound (13 features):** adds `apr_mdc_code`, `apr_medical_surgical`, `apr_drg_code`, `apr_severity_of_illness_code`, and `p75_used` as an optimistic ceiling until live EDIS working diagnoses are connected in the pilot.
-- **Strictly Excluded:** `los`, `los_capped`, `patient_disposition`, `total_costs`, `kpi_eligible`, `excess_bed_days` (post-exit outcomes), plus `race`/`ethnicity` (fairness check only). Public SPARCS still omits WP2's `lives_alone_flag`, `prior_nursing_home_flag`, and `open_snf_beds_nearby`.
+- **Strictly Excluded:** `los`, `los_capped`, `patient_disposition`, `total_costs`, `kpi_eligible`, `excess_bed_days` (post-exit outcomes). Public SPARCS still omits WP2's `lives_alone_flag`, `prior_nursing_home_flag`, and `open_snf_beds_nearby`.
 
 ---
 
@@ -136,7 +136,7 @@ Exact grouped Shapley values (`2^6 = 64` coalitions vs. the `19.2%` baseline ris
 - **Flagged (`50.6%` risk):** `70 or Older`, `Emergency` ED, `Medicare`, Strong Memorial, `DRG 310` (*Vertebral/Spinal Procedures*, `Sev 3`): `+13.5 pp` DRG/Sev, `+5.8 pp` ED arrival, `+4.4 pp` ZIP/Sex, `+3.5 pp` Hospital Site, `+2.2 pp` Medicare, `+2.0 pp` Age `70+` (`= 50.6%`; stayed **30d** vs. `11d` P75 → **Skilled Nursing Home**).
 - **Unflagged (`2.4%` risk):** `30 to 49`, `Elective`, `Private Health Insurance`, Noyes Memorial, `DRG 519` (*Uterine Procedures*, `Sev 1`): `-10.7 pp` Elective arrival, `-2.2 pp` Age, `-1.4 pp` DRG/Sev, `-1.3 pp` Hospital Site, `-0.9 pp` Payer, `-0.3 pp` ZIP/Sex (`= 2.4%`; stayed **1d** vs. `3d` P75 → **Home**).
 
-**Descriptive Subgroup Check (`race`/`ethnicity` excluded from training):** Because Black patients show higher baseline prolonged rates (`28.0%` vs. `23.8%` White; `287.6` vs. `174.6` excess days/100), they receive higher flag rates (`35.7%` vs. `28.9%`) and recall (`47.2%` vs. `41.7%`; Other Race `44.7%`), showing **no descriptive sign of racial under-flagging**. Across payers, `Medicaid` has higher excess days (`212.1/100`) than `Medicare` (`205.1/100`) but lower recall (`38.7%` vs. `45.3%`) because `50.0%` of adult Medicaid patients are under 50; adding WP2's `open_snf_beds_nearby` (Medicaid-accepting beds) addresses this in WP4.
+**Descriptive Subgroup Check by Payer:** `Medicaid` has higher excess days (`212.1/100`) than `Medicare` (`205.1/100`) but lower recall (`38.7%` vs. `45.3%`) because `50.0%` of adult Medicaid patients are under 50; adding WP2's `open_snf_beds_nearby` (Medicaid-accepting beds) addresses this in WP4.
 
 ---
 

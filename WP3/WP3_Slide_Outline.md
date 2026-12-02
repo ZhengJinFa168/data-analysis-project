@@ -109,7 +109,7 @@
 
 ## Slide 7 — `4.6. What Drives Each Prediction` (`CRISP-DM · Evaluation`)
 
-**Title:** What drives the risk score — and how it treats patient groups  
+**Title:** What drives the risk score  
 **Subtitle:** Explaining global drivers, single-patient examples, and subgroup checks in plain clinical terms.
 
 **Left Chart — Share of Model Importance (%):**
@@ -121,7 +121,7 @@
 **Right 3 Simple Cards:**
 1. **Why diagnosis weighs 43% (Main Limit):** Severity rises with ward complications, so **43%** of the upper-bound score is **not fully known on Day 1**. The **18% hospital weight** reflects both slower discharge workflows and sicker patients at big hubs.
 2. **Two real patient examples:** An **older Emergency patient** on Medicare at Strong Memorial scored **51% risk** *(stayed 30 days, went to a nursing home)*. A **planned surgery patient** aged 30–49 scored **2% risk** *(went home in 1 day)*.
-3. **Subgroup fairness check:** **No sign of racial under-flagging** — **Black patients** have more prolonged stays (**28%**) and are flagged **more often (36%)** than White patients (**29%**). **Medicaid** patients are flagged less often because public data lacks **housing barriers**.
+3. **Subgroup check · insurance:** **Medicare** patients are flagged most often (**35%**). **Medicaid** patients are flagged less often because public data lacks **housing barriers**.
 
 ---
 
@@ -145,7 +145,6 @@
 ## Slide 9 — `4.8. Impact and Uncertainty` (`CRISP-DM · Evaluation`)
 
 **Title:** Total net value ranges from -$2.3M to +$26M depending on bed reuse  
-**Subtitle:** Why operational bed reuse — not statistical noise — drives the financial range.
 
 **Top Visual Range Bar:**
 - **`-$2.3M`** *(Worst case: freed beds stay empty)* <--- **`+$8.2M–$9.6M Base Case`** *(Model adds **+$3.1M–$4.6M** over +$5.1M random)* ---> **`+$26.0M`** *(Best case: 75% of freed beds reused)*

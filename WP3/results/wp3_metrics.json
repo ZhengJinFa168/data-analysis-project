@@ -1217,35 +1217,6 @@
     }
   },
   "fairness": {
-    "race": [
-      {
-        "group": "White",
-        "stays": 74026,
-        "base_prolonged_rate": 0.23803798665333803,
-        "excess_per_100": 174.63458784751305,
-        "flag_rate": 0.2888444600545754,
-        "recall_at_cutoff": 0.4166051869927927,
-        "precision_at_cutoff": 0.34332616219249834
-      },
-      {
-        "group": "Black/African American",
-        "stays": 12257,
-        "base_prolonged_rate": 0.2800848494737701,
-        "excess_per_100": 287.5989230643714,
-        "flag_rate": 0.3566125479317941,
-        "recall_at_cutoff": 0.4724730556364696,
-        "precision_at_cutoff": 0.37108213223518643
-      },
-      {
-        "group": "Other Race",
-        "stays": 6504,
-        "base_prolonged_rate": 0.2395448954489545,
-        "excess_per_100": 205.62730627306274,
-        "flag_rate": 0.3088868388683887,
-        "recall_at_cutoff": 0.4467265725288832,
-        "precision_at_cutoff": 0.3464410154305625
-      }
-    ],
     "payer": [
       {
         "group": "Medicare",
