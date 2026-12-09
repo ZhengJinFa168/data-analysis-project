@@ -1,0 +1,188 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;width:1500px;height:650px;overflow:hidden}
+body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#1d2433;
+     -webkit-font-smoothing:antialiased;padding:8px 14px 20px}
+b{font-weight:650}
+.app{width:100%;height:100%;display:flex;border-radius:18px;overflow:hidden;background:#F6F5F1;
+     box-shadow:0 14px 34px rgba(22,37,61,.20),0 2px 6px rgba(22,37,61,.08);border:1px solid rgba(22,37,61,.10)}
+.side{width:66px;background:#16253D;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:8px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#F0A47E,#B8462B);color:#fff;
+      font-weight:800;display:grid;place-items:center;font-size:13px;letter-spacing:-.02em;margin-bottom:16px;
+      box-shadow:0 4px 12px rgba(184,70,43,.45)}
+.nav{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#7D8BA3;position:relative}
+.nav.on{background:rgba(255,255,255,.12);color:#fff}
+.nav.on:before{content:"";position:absolute;left:-13px;top:10px;width:3px;height:20px;border-radius:2px;background:#F0A47E}
+.nav svg{width:20px;height:20px}
+.dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#F0A47E;border:2px solid #16253D}
+.side .sp{flex:1}
+.me{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2D6A93,#5B8DB8);color:#fff;font-size:12px;
+    font-weight:700;display:grid;place-items:center;border:2px solid rgba(255,255,255,.25)}
+.main{flex:1;display:flex;flex-direction:column;padding:18px 24px 16px;min-width:0}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.crumb{font-size:12px;color:#8A93A1;margin-bottom:3px;font-weight:500}
+.top h1{font-size:21px;font-weight:700;letter-spacing:-.015em;color:#16253D}
+.top .sub{font-size:12.5px;color:#6B7482;margin-top:2px}
+.search{margin-left:auto;width:250px;height:36px;border-radius:10px;background:#fff;border:1px solid #E6E2D9;display:flex;
+        align-items:center;gap:8px;padding:0 11px;color:#9AA3B0;font-size:13px}
+.search svg{width:15px;height:15px}
+.kbd{margin-left:auto;font-size:10.5px;border:1px solid #E6E2D9;border-radius:5px;padding:1px 5px;color:#9AA3B0}
+.pillbtn{height:36px;border-radius:10px;background:#fff;border:1px solid #E6E2D9;display:flex;align-items:center;gap:7px;
+         padding:0 12px;font-size:12.5px;color:#3C4757;font-weight:550;white-space:nowrap}
+.live{width:8px;height:8px;border-radius:50%;background:#2BA36B;box-shadow:0 0 0 3px rgba(43,163,107,.18)}
+.card{background:#fff;border:1px solid #ECE8DF;border-radius:14px;box-shadow:0 1px 2px rgba(22,37,61,.04)}
+.h3{font-size:13.5px;font-weight:700;color:#16253D;letter-spacing:-.005em}
+.muted{color:#8A93A1}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:11.5px;
+      font-weight:550;white-space:nowrap}
+.c-grey{background:#F1EFE9;color:#4A5466}.c-terra{background:#F9EBE6;color:#B8462B}.c-amber{background:#FBF2E3;color:#94580A}
+.c-blue{background:#E9F0F5;color:#2D6A93}.c-green{background:#E6F2EC;color:#1E6B45}
+.btn{height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;
+     font-weight:650;padding:0 14px;white-space:nowrap}
+.btn-p{background:#2D6A93;color:#fff;box-shadow:0 2px 6px rgba(45,106,147,.35)}
+.btn-g{background:#fff;color:#4A5466;border:1px solid #E1DDD3}
+.ai{background:linear-gradient(155deg,#16253D 0%,#22406A 62%,#2D6A93 100%);color:#E8EDF4;border-radius:14px;position:relative;overflow:hidden}
+.ai:after{content:"";position:absolute;right:-40px;top:-50px;width:160px;height:160px;border-radius:50%;
+          background:radial-gradient(circle,rgba(240,164,126,.35),rgba(240,164,126,0) 70%)}
+.ai .k{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#F0A47E;text-transform:uppercase}
+.ai b{color:#fff}
+</style></head><body><div class="app"><div class="side"><div class="logo">D1</div><div class="nav on"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span class=dot></span></div><div class="nav"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div class="nav"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></svg></div><div class="nav"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><div class="nav"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></div><div class="sp"></div><div class="nav"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div><div class="me">JM</div></div><div class="main">
+    <div class="top">
+      <div><div class="crumb">Strong Memorial Hospital · all wards</div><h1>Good morning, Jordan</h1></div>
+      <div class="search"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search patient, bed or ward<span class="kbd">⌘K</span></div>
+      <div class="pillbtn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Unclaimed first</div>
+      <div class="pillbtn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Tue 15 Dec · 07:52</div>
+    </div>
+    <div style="display:flex;gap:18px;flex:1;min-height:0">
+      <div style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div style="display:flex;gap:12px">
+      <div class="card" style="flex:1;padding:11px 16px">
+        <div style="font-size:20px;font-weight:750;color:#16253D;letter-spacing:-.02em">71</div>
+        <div style="font-size:11.5px;color:#7A8392;margin-top:1px">overnight admissions</div></div>
+      <div class="card" style="flex:1;padding:11px 16px">
+        <div style="font-size:20px;font-weight:750;color:#B8462B;letter-spacing:-.02em">21</div>
+        <div style="font-size:11.5px;color:#7A8392;margin-top:1px">flagged · top 30%</div></div>
+      <div class="card" style="flex:1;padding:11px 16px">
+        <div style="font-size:20px;font-weight:750;color:#1E6B45;letter-spacing:-.02em">9 / 21</div>
+        <div style="font-size:11.5px;color:#7A8392;margin-top:1px">claimed by the team</div><div style="height:5px;border-radius:3px;background:#EEEBE4;margin-top:7px"><div style="width:43%;height:100%;border-radius:3px;background:linear-gradient(90deg,#1E6B45,#38A169)"></div></div></div>
+      <div class="card" style="flex:1;padding:11px 16px">
+        <div style="font-size:20px;font-weight:750;color:#2D6A93;letter-spacing:-.02em">06:30</div>
+        <div style="font-size:11.5px;color:#7A8392;margin-top:1px">scores refreshed · data complete</div></div></div>
+        <div class="card" style="flex:1;overflow:hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px">
+            <div class="h3">Day-1 discharge-planning worklist</div>
+            <div style="display:flex;gap:6px"><span class="chip c-blue">Sorted by risk</span><span class="chip c-grey">Showing 7 of 21</span></div></div>
+          <div style="display:grid;grid-template-columns:22px 216px 128px 1fr 190px 122px;gap:12px;padding:7px 16px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9AA3B0;background:#FAF9F6;border-top:1px solid #F0EDE6"><div style="">#</div><div style="">Patient</div><div style="">Risk of long stay</div><div style="">Top reasons</div><div style="">Suggested Day-1 action</div><div style="text-align:right"></div></div>
+          
+        <div style="display:grid;grid-template-columns:22px 216px 128px 1fr 190px 122px;align-items:center;gap:12px;height:51px;padding:0 16px;border-top:1px solid #F0EDE6;">
+          <div style="font-size:12px;color:#9AA3B0;font-weight:600">1</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#B8462B1A;color:#B8462B;font-size:11.5px;font-weight:750;display:grid;place-items:center">R.K.</div>
+            <div><div style="font-size:13.5px;font-weight:650;color:#16253D">R. K. <span style="color:#9AA3B0;font-weight:500">· Bed 4W-03</span></div>
+            <div style="font-size:11.5px;color:#7A8392;margin-top:1px;white-space:nowrap">70+ · Emergency · Medicare</div></div></div>
+          <div style="display:flex;align-items:center;gap:9px"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#EEEBE4" stroke-width="4"/><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#B8462B" stroke-width="4" stroke-linecap="round" stroke-dasharray="61.32 100.53" transform="rotate(-90 18.0 18.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">61%</text></svg><span style="font-size:12px;font-weight:650;color:#B8462B">Very high</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden"><span class="chip c-grey">Heart failure · sev. 3</span><span class="chip c-grey">Lives alone</span></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3C4757;font-weight:550"><span style="width:26px;height:26px;border-radius:8px;background:#F4F2EC;display:grid;place-items:center;color:#6B7482"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Nursing-home referral</div>
+          <div style="text-align:right"><span class="chip c-green" style="height:26px;padding:0 10px"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#1E6B45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Claimed 07:41</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:22px 216px 128px 1fr 190px 122px;align-items:center;gap:12px;height:51px;padding:0 16px;border-top:1px solid #F0EDE6;">
+          <div style="font-size:12px;color:#9AA3B0;font-weight:600">2</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#94580A1A;color:#94580A;font-size:11.5px;font-weight:750;display:grid;place-items:center">M.S.</div>
+            <div><div style="font-size:13.5px;font-weight:650;color:#16253D">M. S. <span style="color:#9AA3B0;font-weight:500">· Bed 4E-02</span></div>
+            <div style="font-size:11.5px;color:#7A8392;margin-top:1px;white-space:nowrap">70+ · Emergency · Medicare</div></div></div>
+          <div style="display:flex;align-items:center;gap:9px"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#EEEBE4" stroke-width="4"/><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#B8462B" stroke-width="4" stroke-linecap="round" stroke-dasharray="56.30 100.53" transform="rotate(-90 18.0 18.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">56%</text></svg><span style="font-size:12px;font-weight:650;color:#B8462B">Very high</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden"><span class="chip c-grey">Hip fracture</span><span class="chip c-grey">Prior nursing home</span></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3C4757;font-weight:550"><span style="width:26px;height:26px;border-radius:8px;background:#F4F2EC;display:grid;place-items:center;color:#6B7482"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></svg></span>Rehab bed request</div>
+          <div style="text-align:right"><span class="chip c-green" style="height:26px;padding:0 10px"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#1E6B45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Claimed 07:48</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:22px 216px 128px 1fr 190px 122px;align-items:center;gap:12px;height:51px;padding:0 16px;border-top:1px solid #F0EDE6;background:#F1F6FA;box-shadow:inset 3px 0 0 #2D6A93;">
+          <div style="font-size:12px;color:#9AA3B0;font-weight:600">3</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#2D6A931A;color:#2D6A93;font-size:11.5px;font-weight:750;display:grid;place-items:center">D.P.</div>
+            <div><div style="font-size:13.5px;font-weight:650;color:#16253D">D. P. <span style="color:#9AA3B0;font-weight:500">· Bed 6W-14</span></div>
+            <div style="font-size:11.5px;color:#7A8392;margin-top:1px;white-space:nowrap">70+ · Emergency · Medicare</div></div></div>
+          <div style="display:flex;align-items:center;gap:9px"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#EEEBE4" stroke-width="4"/><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#B8462B" stroke-width="4" stroke-linecap="round" stroke-dasharray="51.27 100.53" transform="rotate(-90 18.0 18.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">51%</text></svg><span style="font-size:12px;font-weight:650;color:#B8462B">Very high</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden"><span class="chip c-grey">Spinal surgery · sev. 3</span><span class="chip c-grey">ED arrival</span></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3C4757;font-weight:550"><span style="width:26px;height:26px;border-radius:8px;background:#F4F2EC;display:grid;place-items:center;color:#6B7482"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Nursing-home referral</div>
+          <div style="text-align:right"><span class="btn btn-p">Claim <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:22px 216px 128px 1fr 190px 122px;align-items:center;gap:12px;height:51px;padding:0 16px;border-top:1px solid #F0EDE6;">
+          <div style="font-size:12px;color:#9AA3B0;font-weight:600">4</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#1E6B451A;color:#1E6B45;font-size:11.5px;font-weight:750;display:grid;place-items:center">L.T.</div>
+            <div><div style="font-size:13.5px;font-weight:650;color:#16253D">L. T. <span style="color:#9AA3B0;font-weight:500">· Bed 5E-17</span></div>
+            <div style="font-size:11.5px;color:#7A8392;margin-top:1px;white-space:nowrap">50–69 · Urgent · Medicaid</div></div></div>
+          <div style="display:flex;align-items:center;gap:9px"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#EEEBE4" stroke-width="4"/><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#94580A" stroke-width="4" stroke-linecap="round" stroke-dasharray="46.24 100.53" transform="rotate(-90 18.0 18.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">46%</text></svg><span style="font-size:12px;font-weight:650;color:#94580A">High</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden"><span class="chip c-grey">COPD · sev. 3</span><span class="chip c-grey">Lives alone</span></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3C4757;font-weight:550"><span style="width:26px;height:26px;border-radius:8px;background:#F4F2EC;display:grid;place-items:center;color:#6B7482"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.3 0 4 1.3 4.8 4"/></svg></span>Social work referral</div>
+          <div style="text-align:right"><span class="btn btn-p">Claim <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:22px 216px 128px 1fr 190px 122px;align-items:center;gap:12px;height:51px;padding:0 16px;border-top:1px solid #F0EDE6;">
+          <div style="font-size:12px;color:#9AA3B0;font-weight:600">5</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#6B5B951A;color:#6B5B95;font-size:11.5px;font-weight:750;display:grid;place-items:center">A.B.</div>
+            <div><div style="font-size:13.5px;font-weight:650;color:#16253D">A. B. <span style="color:#9AA3B0;font-weight:500">· Bed 3W-08</span></div>
+            <div style="font-size:11.5px;color:#7A8392;margin-top:1px;white-space:nowrap">50–69 · Emergency · Blue Cross</div></div></div>
+          <div style="display:flex;align-items:center;gap:9px"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#EEEBE4" stroke-width="4"/><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#94580A" stroke-width="4" stroke-linecap="round" stroke-dasharray="42.22 100.53" transform="rotate(-90 18.0 18.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">42%</text></svg><span style="font-size:12px;font-weight:650;color:#94580A">High</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden"><span class="chip c-grey">Stroke · sev. 2</span><span class="chip c-grey">Emergency arrival</span></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3C4757;font-weight:550"><span style="width:26px;height:26px;border-radius:8px;background:#F4F2EC;display:grid;place-items:center;color:#6B7482"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></svg></span>Rehab assessment</div>
+          <div style="text-align:right"><span class="btn btn-p">Claim <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:22px 216px 128px 1fr 190px 122px;align-items:center;gap:12px;height:51px;padding:0 16px;border-top:1px solid #F0EDE6;">
+          <div style="font-size:12px;color:#9AA3B0;font-weight:600">6</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#3C47571A;color:#3C4757;font-size:11.5px;font-weight:750;display:grid;place-items:center">G.H.</div>
+            <div><div style="font-size:13.5px;font-weight:650;color:#16253D">G. H. <span style="color:#9AA3B0;font-weight:500">· Bed 6E-11</span></div>
+            <div style="font-size:11.5px;color:#7A8392;margin-top:1px;white-space:nowrap">70+ · Emergency · Medicare</div></div></div>
+          <div style="display:flex;align-items:center;gap:9px"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#EEEBE4" stroke-width="4"/><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#2D6A93" stroke-width="4" stroke-linecap="round" stroke-dasharray="38.20 100.53" transform="rotate(-90 18.0 18.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">38%</text></svg><span style="font-size:12px;font-weight:650;color:#2D6A93">Elevated</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden"><span class="chip c-grey">Pneumonia · sev. 2</span><span class="chip c-grey">Age 70+</span></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3C4757;font-weight:550"><span style="width:26px;height:26px;border-radius:8px;background:#F4F2EC;display:grid;place-items:center;color:#6B7482"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Home-care check</div>
+          <div style="text-align:right"><span class="btn btn-p">Claim <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:22px 216px 128px 1fr 190px 122px;align-items:center;gap:12px;height:51px;padding:0 16px;border-top:1px solid #F0EDE6;">
+          <div style="font-size:12px;color:#9AA3B0;font-weight:600">7</div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#8A6A3A1A;color:#8A6A3A;font-size:11.5px;font-weight:750;display:grid;place-items:center">S.W.</div>
+            <div><div style="font-size:13.5px;font-weight:650;color:#16253D">S. W. <span style="color:#9AA3B0;font-weight:500">· Bed 2W-05</span></div>
+            <div style="font-size:11.5px;color:#7A8392;margin-top:1px;white-space:nowrap">50–69 · Emergency · Medicaid</div></div></div>
+          <div style="display:flex;align-items:center;gap:9px"><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#EEEBE4" stroke-width="4"/><circle cx="18.0" cy="18.0" r="16.0" fill="none" stroke="#2D6A93" stroke-width="4" stroke-linecap="round" stroke-dasharray="35.19 100.53" transform="rotate(-90 18.0 18.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">35%</text></svg><span style="font-size:12px;font-weight:650;color:#2D6A93">Elevated</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden"><span class="chip c-grey">Kidney failure · sev. 3</span></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#3C4757;font-weight:550"><span style="width:26px;height:26px;border-radius:8px;background:#F4F2EC;display:grid;place-items:center;color:#6B7482"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.3 0 4 1.3 4.8 4"/></svg></span>Family meeting</div>
+          <div style="text-align:right"><span class="chip c-grey" style="height:26px">Not relevant</span></div>
+        </div>
+        </div>
+      </div>
+      <div style="width:318px;display:flex;flex-direction:column;gap:12px">
+        <div class="ai" style="padding:16px 18px">
+          <div class="k"><svg viewBox="0 0 24 24" width="13" height="13" fill="#F0A47E" stroke="#F0A47E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7z"/></svg>Morning briefing</div>
+          <div style="font-size:13.5px;line-height:1.5;margin-top:9px;position:relative;z-index:1">
+            <b>3 flagged patients</b> will likely need a nursing-home or rehab bed, and <b>4 nursing-home beds</b> are open nearby today.
+            Start with <b>D. P. (6W-14)</b>: spinal surgery, typical stay 11 days.</div>
+          <div style="display:flex;gap:8px;margin-top:12px;position:relative;z-index:1">
+            <span class="btn" style="background:#F0A47E;color:#16253D;height:28px">Open D. P.</span>
+            <span class="btn" style="background:rgba(255,255,255,.12);color:#fff;height:28px">Why these 3?</span></div>
+          <div style="font-size:10.5px;color:#9FB0C6;margin-top:10px;position:relative;z-index:1">Built from today's scores and bed feed · you decide</div>
+        </div>
+        <div class="card" style="padding:13px 16px 6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="h3">Beds open today</div><span class="chip c-green"><span class="live"></span>live</span></div>
+          
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #F0EDE6">
+        <span style="width:30px;height:30px;border-radius:9px;background:#E9F0F5;color:#2D6A93;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>
+        <div style="flex:1"><div style="font-size:12.5px;font-weight:600;color:#16253D">Nursing-home beds</div><div style="font-size:11px;color:#8A93A1">accepting Medicare · 2 Medicaid</div></div>
+        <div style="font-size:18px;font-weight:750;color:#16253D">4</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #F0EDE6">
+        <span style="width:30px;height:30px;border-radius:9px;background:#E9F0F5;color:#2D6A93;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></svg></span>
+        <div style="flex:1"><div style="font-size:12.5px;font-weight:600;color:#16253D">Rehab beds</div><div style="font-size:11px;color:#8A93A1">within 30 miles</div></div>
+        <div style="font-size:18px;font-weight:750;color:#16253D">2</div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #F0EDE6">
+        <span style="width:30px;height:30px;border-radius:9px;background:#E9F0F5;color:#2D6A93;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.3 0 4 1.3 4.8 4"/></svg></span>
+        <div style="flex:1"><div style="font-size:12.5px;font-weight:600;color:#16253D">Home-care slots</div><div style="font-size:11px;color:#8A93A1">starting this week</div></div>
+        <div style="font-size:18px;font-weight:750;color:#16253D">6</div></div>
+        </div>
+        <div class="card" style="padding:13px 16px;display:flex;align-items:center;gap:14px;flex:1">
+          <svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29.0" cy="29.0" r="26.0" fill="none" stroke="#EEEBE4" stroke-width="6"/><circle cx="29.0" cy="29.0" r="26.0" fill="none" stroke="#1E6B45" stroke-width="6" stroke-linecap="round" stroke-dasharray="70.25 163.36" transform="rotate(-90 29.0 29.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">43%</text></svg>
+          <div><div class="h3">Claimed by 08:00</div><div style="font-size:11.5px;color:#7A8392;margin-top:3px;line-height:1.4">Pilot goal ≥ 75% · 12 patients<br>still waiting for a case manager</div></div>
+        </div>
+      </div>
+    </div></div></div></body></html>

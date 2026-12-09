@@ -11,7 +11,7 @@
 
 **Left Box — From WP1 & WP2 (The Context):**
 - **The problem and the pipeline**
-- WP1 found **$17.5M/year** in avoidable bed-days and set a goal to catch **65%** of prolonged stays by reviewing only the **top 30%** of admissions (~82 patients/day).
+- WP1 valued early planning at **$17.5M/year** and set a goal to catch **65%** of prolonged stays by reviewing only the **top 30%** of admissions (~82 patients/day).
 - WP2 built the daily data pipeline that prepares the morning list by **07:00 AM**.
 
 **Right Box — WP3 Results & Decision (`IMPROVE`):**
@@ -103,7 +103,7 @@
 
 **Right Chart — Actual Excess Bed-Days per 100 Patients by Risk Group:**
 - Plain labels: `Lowest 30% risk (71 days)`, `Middle 40% risk (172 days)`, `Top 20–30% (248 days)`, `Top 10–20% (302 days)`, **`Top 10% highest risk (476 days)`**.
-- **Bottom Callout:** Flagging the **top 30%** captures **53% of all excess bed-days** — and **over half (53%)** of flagged patients need a **nursing home or rehab** after discharge (vs. **29%** in the lowest-risk group).
+- **Bottom Callout:** Flagging the **top 30%** captures **53% of all excess bed-days** — and **over half (53%)** of flagged patients need **care after discharge** — nursing home, rehab or home care — vs. **29%** in the lowest-risk group.
 
 ---
 
@@ -121,7 +121,7 @@
 **Right 3 Simple Cards:**
 1. **Why diagnosis weighs 43% (Main Limit):** Severity rises with ward complications, so **43%** of the upper-bound score is **not fully known on Day 1**. The **18% hospital weight** reflects both slower discharge workflows and sicker patients at big hubs.
 2. **Two real patient examples:** An **older Emergency patient** on Medicare at Strong Memorial scored **51% risk** *(stayed 30 days, went to a nursing home)*. A **planned surgery patient** aged 30–49 scored **2% risk** *(went home in 1 day)*.
-3. **Subgroup check · insurance:** **Medicare** patients are flagged most often (**35%**). **Medicaid** patients are flagged less often because public data lacks **housing barriers**.
+3. **Subgroup check · insurance:** **Medicare** patients are flagged most often (**34%**). **Medicaid** patients are flagged less often because public data lacks **housing barriers**.
 
 ---
 
@@ -170,4 +170,4 @@
 
 **Bottom 2 Pilot Steps:**
 - **Days 1–45 · Add Real Day-1 Data:** Connect **live Emergency notes**, whether the patient **lives alone**, **prior nursing-home stays**, and **open nursing-home beds nearby** — replacing post-discharge diagnosis proxies.
-- **Days 46–90 · Test Live & Go / No-Go:** Use the **07:00 AM top-30% list** in the **4 main hubs** and measure **actual days saved** and **bed reuse**. Roll out to all 17 hospitals **only if** accuracy moves toward **65%** and net savings are confirmed.
+- **Days 46–90 · Test Live & Go / No-Go:** Use the **07:00 AM top-30% list** in the **4 main hubs** and measure **actual days saved** and **bed reuse**. Roll out to all 17 hospitals **only if** recall moves toward **65%** and net savings are confirmed.

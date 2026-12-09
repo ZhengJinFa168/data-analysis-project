@@ -91,7 +91,7 @@ We use **supervised tabular gradient boosting (`HistGradientBoosting`)** rather 
 
 **Key Takeaways:**
 1. **Interval vs. WP1 H1:** Real Day-1 performance sits between **`0.601` AUC (`38.8%` recall)** and **`0.641` AUC (`42.8%` recall)** — capturing `44.6%–53.2%` of excess bed-days (`+2,009` to `+2,941` caught stays over random) and cutting the regional KPI by `9.4–10.4` days per 100 admissions (`183.3–182.3`). However, both bounds fall short of WP1's `65%` H1 goal, confirming public SPARCS data is insufficient on its own.
-2. **Pre-Test Refit & WP4 Ensemble Note:** Refitting on `2018+2019` improved Upper-Bound `HistGradientBoosting` AUC from `0.634` to `0.641`, matching `Random Forest` (`0.641`) on post-COVID 2023 shift (`RF` gained stability from shallower bagged trees). In WP4, testing a simple `HGB + Random Forest` average alongside an expected excess-days hurdle score on live pilot inputs is a natural upgrade.
+2. **Pre-Test Refit & WP4 Ensemble Note:** After the `2018+2019` refit, Upper-Bound `HistGradientBoosting` (`0.641` AUC) ties `Random Forest` (`0.641`) and edges `Logistic Regression` (`0.634`) on the post-COVID 2023 shift, so its 2019 validation lead (`0.680` vs. `0.661`) narrows on unseen data. In WP4, testing a simple `HGB + Random Forest` average alongside an expected excess-days hurdle score on live pilot inputs is a natural upgrade.
 
 ### 3.2 Compact Decile Stratification & H2 Check (Upper-Bound `HistGradientBoosting`)
 
@@ -163,9 +163,9 @@ WP2 `dbt` gates check daily completeness before scoring; monthly `FCT_COMPLETED_
 
 ### 7.2 Recommendation: **`IMPROVE`** (Controlled 90-Day Pilot in 4 Rochester Hubs)
 Because **WP1 Hypothesis H1 (`65%`) is not met (`38.8%–42.8%`)** and SPARCS lacks live ED diagnoses and WP2 social/SNF features, we recommend **`IMPROVE`** via a gated **90-day pilot in the 4 Rochester hub hospitals** (Strong Memorial, Rochester General, Unity, Highland = `76.2%` of stays, `89.3%` of excess bed-days, **`+$2.06M–$3.31M/yr` pure model lift** / `+$6.56M–$7.81M/yr` Base total):
-1. **Days 1–30 (Silent Shadow):** Wire real 06:00 AM EDIS working diagnoses, on-prem `lives_alone_flag` and `prior_nursing_home_flag`, and `open_snf_beds_nearby` (`SLA >= 99%`, shadow `AUC >= 0.68`).
-2. **Days 31–90 (Controlled Wards):** Deploy the 07:00 AM worklist with additive Shapley reason codes on intervention wards vs. matched control wards to measure realized days saved (**H4**).
-3. **Day-90 Rollout Gate:** Scale to all 17 sites only if case-manager Day-1 uptake **`>= 75%`**, precision **`>= 42%`**, realized savings **`>= 0.5` days/TP** with **`>= 40%` bed refill**, and no subgroup under-flagging.
+1. **Days 1–45 (Connect & Retrain, Silent Shadow):** Wire real 06:00 AM EDIS working diagnoses, on-prem `lives_alone_flag` and `prior_nursing_home_flag`, and `open_snf_beds_nearby` (`SLA >= 99%`, shadow `AUC >= 0.68`).
+2. **Days 46–90 (Live Test, Controlled Wards):** Deploy the 07:00 AM worklist with additive Shapley reason codes on intervention wards vs. matched control wards to measure realized days saved (**H4**).
+3. **Day-90 Rollout Gate:** Scale to all 17 sites only if case-manager Day-1 uptake **`>= 75%`**, precision **`>= 42%`** (≈ `52%` recall at the 30% cap, moving toward the `65%` H1 goal), realized savings **`>= 0.5` days/TP** with **`>= 40%` bed refill** (together a positive net value), and no subgroup under-flagging.
 
 ### 7.3 Direct Answers to the Decision Owner's Three Questions
 1. **What impact, profit, and risks can I expect?** Expect **`+$3.12M–$4.57M/yr`** in pure model targeting lift above random 30% flagging in the Base case (`1.0d` saved, `50%` refill), cutting the KPI from `192.8` to `183.3–182.3` (`vs. 176.9` target). Main risks: if freed beds go unfilled (`Cash-Only`), total program net loses `-$1.96M` to `-$2.31M/yr`, and H1 (`65%`) is not met without WP2's EHR and SNF feeds.

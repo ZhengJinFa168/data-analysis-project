@@ -6,7 +6,7 @@ These speaker notes accompany the simplified 10-slide presentation (`WP3 – Dat
 
 ## Slide 1 — Cover: Predicting prolonged hospital stays at admission
 **Talking Points (~45 seconds):**
-- Good morning. In WP1 we found `$17.5M/year` in avoidable prolonged-stay bed-days across Finger Lakes and set a goal to catch `65%` of prolonged stays while reviewing only the top `30%` of morning admissions (`~82` patients/day). In WP2 we built the daily data pipeline that prepares that worklist by `07:00 AM`.
+- Good morning. In WP1 we valued early discharge planning at `$17.5M/year` across Finger Lakes and set a goal to catch `65%` of prolonged stays while reviewing only the top `30%` of morning admissions (`~82` patients/day). In WP2 we built the daily data pipeline that prepares that worklist by `07:00 AM`.
 - In WP3 we built and tested the risk model that ranks those patients.
 - On unseen `2023` data, the model catches `39%–43%` of prolonged stays (`0.60–0.64` AUC) and adds `+$3.1M to +$4.6M/year` over random selection in the base case. Because we are still below our `65%` target on public data, we recommend **`IMPROVE`**: a focused 90-day pilot in the 4 main Rochester hospitals.
 
@@ -50,7 +50,7 @@ These speaker notes accompany the simplified 10-slide presentation (`WP3 – Dat
 - Under WP1's base case (`1` day saved, `50%` of freed beds reused), the two errors have very different costs:
   - **False alarm (`-$200`):** a nurse screens a patient on Day 1 who leaves on time anyway — low cost and zero harm.
   - **Missed prolonged stay (`-$1,554`):** we lose the opportunity to free up an avoidable bed-day — **nearly `8` times costlier** than a false alarm.
-- Looking across predicted risk groups on the right: the **top 10% highest-risk group** averages **`476` excess bed-days per 100 patients** vs. just **`71`** in the lowest-risk 30%. Overall, the **top 30% worklist captures `53%` of all excess bed-days**, and **`53%`** of those flagged patients require a nursing home or rehab after discharge.
+- Looking across predicted risk groups on the right: the **top 10% highest-risk group** averages **`476` excess bed-days per 100 patients** vs. just **`71`** in the lowest-risk 30%. Overall, the **top 30% worklist captures `53%` of all excess bed-days**, and **`53%`** of those flagged patients need care after discharge (nursing home, rehab or home care).
 
 ---
 
@@ -58,7 +58,7 @@ These speaker notes accompany the simplified 10-slide presentation (`WP3 – Dat
 **Talking Points (~55 seconds):**
 - **Global drivers:** In the Upper Bound, **diagnosis and severity** drive `43%` of importance — which is also our biggest warning sign, since severity rises with in-hospital complications after Day 1. **Arrival channel** (Emergency vs. planned) accounts for `22%`, and **hospital identity** accounts for `18%` (consistent with WP1 `H3`: reflecting both slower discharge processes and complex cases at major hubs).
 - **Single-patient examples:** An older Emergency patient on Medicare at Strong Memorial scored `51%` risk (stayed `30` days, discharged to a nursing home), whereas a planned surgical patient aged `30–49` scored `2%` (went home in `1` day).
-- **Subgroup check:** Across insurance types, Medicare patients are flagged most often (`35%`, catching `45%` of their prolonged stays). Medicaid patients are flagged less often (`25%`) because public data misses housing instability.
+- **Subgroup check:** Across insurance types, Medicare patients are flagged most often (`34%`, catching `45%` of their prolonged stays). Medicaid patients are flagged less often (`25%`) because public data misses housing instability.
 
 ---
 

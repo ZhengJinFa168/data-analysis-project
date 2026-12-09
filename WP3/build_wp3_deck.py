@@ -864,7 +864,7 @@ def build_deck():
         "FROM WP1 & WP2",
         "The problem and the pipeline",
         [
-            ("WP1 found **$17.5M/year** in avoidable bed-days and set a goal to catch **65%** of prolonged stays by reviewing the **top 30%** of admissions (~82/day).", 13.8, False, LIGHT_MUTED),
+            ("WP1 valued early planning at **$17.5M/year** and set a goal to catch **65%** of prolonged stays by reviewing the **top 30%** of admissions (~82/day).", 13.8, False, LIGHT_MUTED),
             ("WP2 built the daily pipeline that delivers that morning list by **07:00 AM**.", 13.8, False, LIGHT_MUTED),
         ],
         kicker_col=LIGHT_MUTED,
@@ -1214,7 +1214,7 @@ def build_deck():
         rw6 - 0.40,
         0.74,
         [
-            ("The **top 30%** captures **53% of all excess bed-days** — and **over half (53%)** of flagged patients need a **nursing home or rehab** after discharge (vs. **29%** in the lowest-risk group).", 12.6, False, NAVY),
+            ("The **top 30%** captures **53% of all excess bed-days** — and **over half (53%)** of flagged patients need **care after discharge** — nursing home, rehab or home care — vs. **29%** in the lowest-risk group.", 12.6, False, NAVY),
         ],
         valign="m",
     )
@@ -1271,7 +1271,7 @@ def build_deck():
         "SUBGROUP CHECK · INSURANCE",
         "Medicaid patients are flagged less often",
         [
-            ("**Medicare** patients are flagged most (**35%**). **Medicaid** patients are flagged less (**25%**) despite more excess days: public data lacks **housing flags**.", 12.2, False, SLATE),
+            ("**Medicare** patients are flagged most (**34%**). **Medicaid** patients are flagged less (**25%**) despite more excess days: public data lacks **housing flags**.", 12.2, False, SLATE),
         ],
         kicker_col=BLUE,
         accent_left=BLUE,
@@ -1518,7 +1518,7 @@ def build_deck():
         "DAYS 46–90 · LIVE TEST & GO / NO-GO",
         "Verify real savings on the ward",
         [
-            ("Use the **07:00 AM top-30% list** in the **4 main hubs** and measure **actual days saved** and **bed reuse**. Scale to all 17 sites **only if** accuracy nears **65%** and ROI is positive.", 13.2, False, SLATE),
+            ("Use the **07:00 AM top-30% list** in the **4 main hubs** and measure **actual days saved** and **bed reuse**. Scale to all 17 sites **only if** recall moves toward **65%** and net savings are confirmed.", 13.2, False, SLATE),
         ],
         kicker_col=GREEN,
         accent_left=GREEN,
