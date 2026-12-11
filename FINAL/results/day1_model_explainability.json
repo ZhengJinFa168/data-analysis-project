@@ -1,0 +1,104 @@
+{
+  "fairness_payer": [
+    {
+      "group": "Medicare",
+      "stays": 59774,
+      "flag_rate": 0.38635527152273563,
+      "recall_at_cutoff": 0.46150450848098873,
+      "precision_at_cutoff": 0.31692214427989956
+    },
+    {
+      "group": "Medicaid",
+      "stays": 15464,
+      "flag_rate": 0.1800310398344542,
+      "recall_at_cutoff": 0.24245939675174014,
+      "precision_at_cutoff": 0.30028735632183906
+    },
+    {
+      "group": "Blue Cross/Blue Shield",
+      "stays": 9910,
+      "flag_rate": 0.04651866801210898,
+      "recall_at_cutoff": 0.08338296605122096,
+      "precision_at_cutoff": 0.3036876355748373
+    },
+    {
+      "group": "Private Health Insurance",
+      "stays": 4015,
+      "flag_rate": 0.08069738480697385,
+      "recall_at_cutoff": 0.12307692307692308,
+      "precision_at_cutoff": 0.2716049382716049
+    }
+  ],
+  "model": "HistGradientBoosting, Day-1 only (8 admission fields, no diagnosis)",
+  "test_auc_check": 0.6013434852488341,
+  "top30_cutoff_prob": 0.23246459226420277,
+  "global_groups": [
+    {
+      "group": "Hospital",
+      "imp_mean": 0.05058498393197115,
+      "imp_std": 0.006293651261755705,
+      "share_pct": 40.74236995781502
+    },
+    {
+      "group": "Arrival (emergency vs planned)",
+      "imp_mean": 0.03116072570056925,
+      "imp_std": 0.0027992883214535665,
+      "share_pct": 25.097602410113403
+    },
+    {
+      "group": "Insurance",
+      "imp_mean": 0.017207898400280187,
+      "imp_std": 0.001446441679443541,
+      "share_pct": 13.85965771509516
+    },
+    {
+      "group": "Age",
+      "imp_mean": 0.016261733382192146,
+      "imp_std": 0.0013579675398309179,
+      "share_pct": 13.097593517151992
+    },
+    {
+      "group": "Home area & sex",
+      "imp_mean": 0.008942835893639778,
+      "imp_std": 0.0008353890073512049,
+      "share_pct": 7.202776399824417
+    }
+  ],
+  "wp3_example_patient": {
+    "row_idx": 602,
+    "baseline_prob": 0.18296821536470373,
+    "pred_prob": 0.27898767267472724,
+    "in_top_30pct": true,
+    "rank_pct": 0.0997004206858454,
+    "actual_los": 30,
+    "p75_ruler": 11.0,
+    "age_group": "70 or Older",
+    "admission": "Emergency",
+    "ed_indicator": "Y",
+    "payer": "Medicare",
+    "facility": "Strong Memorial Hospital",
+    "disposition": "Skilled Nursing Home",
+    "contributions": [
+      {
+        "group": "Hospital",
+        "delta_pp": 3.347411719862175
+      },
+      {
+        "group": "Home area & sex",
+        "delta_pp": 1.8846880242497626
+      },
+      {
+        "group": "Age",
+        "delta_pp": 1.7601180346710765
+      },
+      {
+        "group": "Insurance",
+        "delta_pp": 1.319893957436405
+      },
+      {
+        "group": "Arrival (emergency vs planned)",
+        "delta_pp": 1.2898339947829323
+      }
+    ]
+  }
+}

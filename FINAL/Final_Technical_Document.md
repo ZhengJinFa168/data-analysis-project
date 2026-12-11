@@ -10,20 +10,7 @@ This document joins WP1–WP4 into one story. Detailed versions: `WP1/WP1_Execut
 
 ## Executive summary
 
-**Problem.** US hospitals are paid a fixed amount per admission, not per day. Every day a patient stays beyond the normal length for their condition costs money, earns nothing and blocks a bed. In 2023 Finger Lakes had **181,460 excess bed-days**: **192.8 per 100 admissions**, the highest of the 8 New York regions and **+78%** since 2017.
-
-**Why.** Three quarters of excess days (**74.8%**) belong to patients who leave for a nursing home, rehab, home care or hospice. These are only 41% of patients. The pattern fits post-hospital care being arranged too late.
-
-**Decision.** Every morning at **07:00**, flag the **30% of new admissions** most likely to overstay, so case managers start discharge planning on **Day 1**.
-
-**What we built.**
-- **WP2:** a data platform that brings live admission data in by 06:00, keeps patient identities inside the hospital and writes the risk list into the hospital record system.
-- **WP3:** a gradient-boosting model, tested on 94,132 unseen 2023 stays.
-
-**What we found.**
-- The model catches **39–43% of prolonged stays** in the top 30% (random flagging catches 30%).
-- That is below our **65%** goal (hypothesis H1 is not met), because public data lacks the real Day-1 diagnosis and social factors.
-- The KPI would drop from **192.8 to 183.3–182.3** (WP1 target: 176.9).
+**Decision.** Every morning at **07:00**, flag the **30% of new admissions** most likely to stay too long, so case managers start discharge planning on **Day 1**. The owners are the Director of Patient Flow and the Head of Case Management.
 
 **What it is worth.** In the base case (1 day saved per caught stay, half of freed beds refilled):
 - the programme returns **+$8.2M–$9.6M a year**;
@@ -31,10 +18,28 @@ This document joins WP1–WP4 into one story. Detailed versions: `WP1/WP1_Execut
 
 The value depends mostly on whether freed beds are refilled: **−$2.3M** if they stay empty, **+$26M** in the optimistic case.
 
+**The problem it solves.**
+- US hospitals are paid per admission, not per day. Every extra day costs money, earns nothing and blocks a bed.
+- In 2023 Finger Lakes had **181,460 excess bed-days**: **192.8 per 100 admissions**, the highest of the 8 New York regions and **+78%** since 2017.
+- Three quarters of them (**74.8%**) belong to patients waiting for a nursing home, rehab or home care, so post-hospital care is arranged too late.
+
+**One story, WP1 to WP4.**
+
+| | What it set or delivered |
+|---|---|
+| **WP1** | The goal: catch **65%** of prolonged stays in the top 30%, worth **$17.5M** a year, KPI from 192.8 to **176.9** |
+| **WP2** | A simple pipeline: one 06:00 batch, a 07:00 list inside the hospital record, ~$1,200 a year in cloud costs |
+| **WP3** | The model catches **39–43%**: **60–66% of the WP1 KPI goal** (192.8 → 183.3–182.3) and **47–55% of the WP1 value** ($8.2M–$9.6M of $17.5M) |
+| **WP4** | A 90-day pilot that adds the missing Day-1 data to close the gap, then a go/no-go gate |
+
+**Which model goes live.** The **Day-1 model**: gradient boosting on 8 fields known at admission (0.60 AUC, 38.8% caught on 2023). It is replaced by the version with the live emergency diagnosis only if that version beats it in the pilot's silent run. That version's ceiling on public data is 0.64 AUC and 42.8%.
+
+**The gap to 65% is our storyline.** It comes from missing data, not a weak model. The emergency working diagnosis, social factors from nursing notes, open nursing-home beds by insurance and past admissions are not in public data. The pilot adds them one at a time and measures what each adds.
+
 **Recommendation: IMPROVE.** Run a **90-day pilot in the 4 Rochester hub hospitals** (76% of stays, 89% of excess days):
-- connect the live Day-1 data;
-- measure the real days saved against control wards;
-- scale to all 17 hospitals only if a clear go/no-go gate is passed.
+- connect the Day-1 feeds and run silently;
+- go live on intervention wards against control wards;
+- scale to all 17 hospitals only if every gate check passes, including the catch rate for Medicaid patients.
 
 ---
 
@@ -113,28 +118,34 @@ The value depends mostly on whether freed beds are refilled: **−$2.3M** if the
   - nursing-home bed availability.
 - SPARCS can prove the business case and train a first model. **It cannot run a 07:00 worklist.**
 
-### 2.2 Two speeds
-- **Fast path (every morning):** live admission data → scored by 06:30 → on the case manager's screen at 07:00.
-- **Slow path (after discharge):** final coded stays → monthly KPI and yearly retraining.
+### 2.2 One daily batch (simplified from the WP2 design)
+The model is used once a day and scores all ~275 new admissions in **18 ms**. So the pipeline is a batch, not a stream:
+- **Every morning:** 06:00 extract → privacy gateway → 4 checks + scoring → scores back on-site → 07:00 worklist.
+- **After discharge:** nightly extract of final coded stays → monthly KPI and yearly retraining (6.6 s).
+
+**What we removed from the WP2 design, and why:**
+- **Kafka streaming.** Its only purpose was to catch overnight admissions (about 1 in 5 emergency admissions arrive between midnight and 06:00). A 06:00 extract already includes them, so streaming adds cost and moving parts and changes no decision.
+- **Redshift warehouse.** The KPI is computed on ~100,000 stays a year, which a small PostgreSQL database (or DuckDB over the stored files) handles in seconds.
+- **Airflow.** Three scheduled jobs (morning, nightly, monthly) need a simple scheduler, not an orchestration platform.
 
 ### 2.3 Sources
 
-| Source | Gives us | Speed |
+| Source | Gives us | How we read it |
 |---|---|---|
-| Admission & bed system (ADT) | Patient, age, payer, hospital, ward, times | Real time (HL7 messages) |
-| Emergency department system | ED arrival, triage, **Day-1 working diagnosis** | Real time |
-| Nursing intake notes | **Lives alone, came from a nursing home** (turned into yes/no flags on-site) | Within hours |
-| Coding & billing | Final diagnosis group, severity, costs | Nightly batch, for the KPI only |
-| Nursing-home bed feed (Health Data NY) | Open nursing-home beds nearby | Daily at 06:00 |
+| Admission & bed system (ADT) | Patient, age, payer, hospital, ward, times | 06:00 extract |
+| Emergency department system | ED arrival, triage, **Day-1 working diagnosis** | 06:00 extract |
+| Nursing intake notes | **Lives alone, came from a nursing home** (turned into yes/no flags on-site) | 06:00 extract |
+| Coding & billing | Final diagnosis group, severity, costs | Nightly extract, for the KPI only |
+| Nursing-home bed feed (Health Data NY) | Open nursing-home beds nearby, by insurance accepted | Daily at 06:00 |
 | Public SPARCS + Census | 2017 ruler, history, area deprivation | Yearly |
 
 ### 2.4 Architecture
 - **Privacy split (hybrid):**
   - **Names, record numbers and note text never leave the hospital.**
   - A gateway on-site replaces identities with a hashed patient ID.
-  - The cloud (AWS, HIPAA-compliant) sees only pseudonymised codes.
+  - The cloud (AWS, HIPAA-compliant) sees only pseudonymised codes and yes/no flags.
   - Names are re-attached on-site when the worklist is shown.
-- **Pipeline:** Kafka (serverless) for live messages → Airflow for batches → S3 + Iceberg storage in three layers → dbt checks → scoring → PostgreSQL on-site (worklist) and Redshift in the cloud (KPI dashboard).
+- **Pipeline:** 06:00 and nightly extracts (on-site) → privacy gateway → S3 storage (Parquet) in three layers → 4 quality checks → scoring in one small container (Polars + scikit-learn) → PostgreSQL on-site (worklist) and a small cloud database (KPI dashboard).
   - **Bronze:** raw copy.
   - **Silver:** clean stay records.
   - **Gold:** star schema.
@@ -147,7 +158,7 @@ The value depends mostly on whether freed beds are refilled: **−$2.3M** if the
 - **Data model (Gold):**
   - 2 fact tables: `FCT_DAY1_WORKLIST` (one row per new admission) and `FCT_COMPLETED_STAY` (one row per discharge).
   - 4 dimensions: facility, patient, date, and the frozen ruler `DIM_DRG_RULER`.
-- **Quality gate before every 06:30 run** (4 dbt checks):
+- **Quality gate before every 06:30 run** (4 checks, written as dbt tests):
   - unique IDs;
   - no missing key fields (and an alert if a hospital sends zero admissions);
   - valid codes and nothing after 06:00;
@@ -157,14 +168,24 @@ The value depends mostly on whether freed beds are refilled: **−$2.3M** if the
 
 | We chose | Instead of | Why |
 |---|---|---|
-| One 07:00 batch | Real-time alerts | Case managers plan at shift start; alerts cause fatigue |
-| Hybrid on-site + cloud | All cloud / all on-site | Privacy for identities; cheap, elastic compute for the rest |
-| Serverless Kafka | Fixed 3-node cluster | ~15,000 messages a day; a fixed cluster would sit idle |
-| Polars on one container (daily) | Always-on Spark | ~275 admissions a day score in seconds; Spark only for multi-year retraining |
-| PostgreSQL + Redshift | One database | Fast single-hospital lookups vs large KPI sums |
+| One 06:00 batch, list at 07:00 | Streaming + real-time alerts | One decision a day; the batch already includes overnight admissions; alerts cause fatigue |
+| Hybrid on-site + cloud | All cloud / all on-site | Privacy for identities; cheap compute for the rest |
+| One small container (Polars + scikit-learn) | Always-on Spark cluster | 275 patients score in 18 ms; even all of New York retrains in 96 s on one CPU |
+| PostgreSQL on-site + small cloud database | Redshift warehouse | ~100,000 stays a year; a warehouse is built for billions |
 
-- **Size and cost:** ~275 adult admissions a day; designed to scale 15× to all of New York.
-- **Cloud cost:** about **$600–900 a month (~$10k a year)**, about 0.1% of the base-case value.
+**One cost (estimate at AWS list prices, for the 17 hospitals):**
+
+| Item | Per month |
+|---|---:|
+| Storage (S3, ~20 GB a year, kept 7 years) | < $5 |
+| One small container: morning scoring, nightly batch, monthly report (~15 min a day) | ~$5 |
+| Small database + dashboard for the KPI | ~$45 |
+| Secure link to the hospital network (site-to-site VPN) | ~$36 |
+| Logs and alerts | ~$10 |
+| **Total** | **~$100 (~$1,200 a year)** |
+
+The on-site PostgreSQL runs on existing hospital servers. **The real cost of the programme is case-manager time: $5.65M a year** (28,240 flags × $200). Infrastructure is about 0.02% of that.
+- **Scale:** the same design handles all of New York (15×, ~4,000 admissions a day, 52 ms to score).
 
 ### 2.6 Limits
 - About 15–20% of Day-1 diagnoses change later. We re-score on Day 3 after a new diagnosis or ICU transfer.
@@ -192,8 +213,9 @@ We skipped 2020–2022 (COVID) and did not use k-fold cross-validation: mixing y
 - **Leakage rule:** only data known at admission.
   - Length of stay, discharge destination, costs and the KPI fields are excluded.
 - **Two honest bounds**, because the public diagnosis and severity are coded after discharge:
-  - **Lower bound (Day-1 only, 8 features):** hospital, admission type, ED arrival, payer, age, sex, 3-digit zip, missing-zip flag.
-  - **Upper bound (13 features):** adds diagnosis group, clinical area, medical/surgical, severity and the typical stay (P75). These stand in for the Day-1 working diagnosis the live system will have.
+  - **Day-1 model (lower bound, 8 features):** hospital, admission type, ED arrival, payer, age, sex, 3-digit zip, missing-zip flag. All known at admission.
+  - **With diagnosis (upper bound, 13 features):** adds diagnosis group, clinical area, medical/surgical, severity and the typical stay (P75). These stand in for the Day-1 working diagnosis the live system will have.
+- **Which model goes live:** the **Day-1 model**. The version with the live emergency diagnosis replaces it only if it beats it in the pilot's silent run (AUC ≥ 0.68). The upper bound is a ceiling, not a promise: it uses the diagnosis coded after discharge, which also reflects complications during the stay.
 - **Cleaning:**
   - 2016 diagnosis codes padded to 3 digits.
   - The 7.8% of stays in post-2017 split codes use a fallback ruler.
@@ -222,17 +244,30 @@ We skipped 2020–2022 (COVID) and did not use k-fold cross-validation: mixing y
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
 | Do nothing | — | 0% | — | 192.8 | — | $0 |
 | Random 30% | 0.500 | 30.0% | 24.4% | 185.5 | $0 | +$5.05M |
-| **Lower bound (Day-1 only)** | **0.601** | **38.8%** | **31.5%** | **183.3** | **+$3.12M** | **+$8.17M** |
-| **Upper bound (+ diagnosis)** | **0.641** | **42.8%** | **34.8%** | **182.3** | **+$4.57M** | **+$9.62M** |
+| **Day-1 model (goes live)** | **0.601** | **38.8%** | **31.5%** | **183.3** | **+$3.12M** | **+$8.17M** |
+| **With diagnosis (ceiling)** | **0.641** | **42.8%** | **34.8%** | **182.3** | **+$4.57M** | **+$9.62M** |
 | WP1 goal (H1) | — | 65.0% | 52.8% | 176.9 | +$12.48M | +$17.53M |
 
+- **How much of the WP1 goal we reach:** 60–66% of the KPI improvement (192.8 → 183.3–182.3, target 176.9) and 47–55% of the value ($8.2M–$9.6M of $17.5M). Recall gives the same picture: 38.8–42.8% of a 65% goal.
 - **Excess days covered:** the flagged 30% hold **45–53% of all excess bed-days**.
 - **Why random flagging already pays (+$5.05M):** in the base case break-even needs only 12.9% of flags to be right, and 24.4% of all patients overstay. The model's real contribution is the **lift: +$3.1M–$4.6M**.
 - **Retesting on 2023:** random forest ties the gradient-boosting model (both 0.641 AUC). Its lead from 2019 narrowed on post-COVID data.
-- **Sampling noise is tiny:** 95% bootstrap range for AUC is 0.597–0.606 (lower bound) and 0.636–0.645 (upper bound).
+- **Sampling noise is tiny:** 95% bootstrap range for AUC is 0.597–0.606 (Day-1 model) and 0.636–0.645 (with diagnosis).
 
-### 3.5 The cost of errors (upper bound, one year)
-- **Counts:** 9,824 caught, 18,416 false alarms, 13,120 missed, 52,772 correctly left off.
+### 3.5 The gap to 65%: what is missing
+H1 is not met. The gap comes from data that public SPARCS does not have, not from the technique (on 2023 every candidate lands between 0.60 and 0.64 AUC):
+
+| Missing Day-1 data | Why it should help | Evidence so far |
+|---|---|---|
+| Emergency working diagnosis | Diagnosis is the strongest signal | The discharge-coded stand-in adds +4 points (38.8% → 42.8%) |
+| Nursing notes: lives alone, came from a nursing home | Predicts the need for post-hospital care | 75% of excess days are post-hospital-care patients (WP1) |
+| Open nursing-home beds by insurance | Placement delays, mostly for Medicaid | Medicaid caught least (§3.7) |
+| Past admissions per patient | Frequent returners stay longer | Needs the patient ID (WP2) |
+
+We do not claim how far these close the gap: the pilot measures it, feed by feed (§4.3).
+
+### 3.6 The cost of errors (one year)
+- **Counts (with diagnosis):** 9,824 caught, 18,416 false alarms, 13,120 missed, 52,772 correctly left off. Day-1 model: 8,892 caught, 19,348 false alarms, 14,052 missed.
 - **False alarm ≈ $200** of review time, with no harm to the patient.
 - **Missed prolonged stay ≈ $1,554** ($375 cash + half of $2,359 capacity): **7.8× a false alarm.** That is why we accept about 2 false alarms for every right flag.
 
@@ -245,25 +280,33 @@ We skipped 2020–2022 (COVID) and did not use k-fold cross-validation: mixing y
 
 **The biggest uncertainty is economic, not statistical.** Bed refill and real days saved matter far more than model noise.
 
-### 3.6 What drives the predictions
-**Share of the model's signal (permutation importance):**
+### 3.7 What drives the live model
+The explanations are computed for the **Day-1 model that goes live** (`FINAL/day1_model_explainability.py`, same method as WP3). It reproduces the WP3 test AUC of 0.601.
 
-| Driver | Share |
-|---|:---:|
-| Diagnosis & severity | 42.8% |
-| Arrival (ED, emergency vs planned) | 22.2% |
-| Hospital | 18.4% |
-| Age | 9.5% |
-| Insurance | 5.0% |
-| Zip & sex | 2.1% |
+**Share of the model's signal (grouped permutation importance, 20,000 test stays):**
 
-- **Per patient (exact Shapley values):** each flag shows how much every factor moves the risk from the 19% average.
-- **Example:** a 70+ Medicare patient with spinal surgery (severity 3), arrived through the ED at Strong Memorial:
-  - risk 51%; diagnosis +13.5 points, ED arrival +5.8 points;
-  - real outcome: stayed 30 days vs a typical 11, then went to a nursing home.
-- **Fairness check by insurance:** Medicaid patients have the most excess days (212 per 100) but are caught less (38.7% vs 45.3% for Medicare), because half of them are under 50. The nursing-home bed feed (by insurance accepted) targets this; it is checked monthly.
+| Driver | Day-1 model (live) | With diagnosis (ceiling) |
+|---|:---:|:---:|
+| Diagnosis & severity | — | 42.8% |
+| Hospital | **40.7%** | 18.4% |
+| Arrival (emergency vs planned) | **25.1%** | 22.2% |
+| Insurance | **13.9%** | 5.0% |
+| Age | **13.1%** | 9.5% |
+| Home area & sex | **7.2%** | 2.1% |
 
-### 3.7 Does it scale?
+- **Without a diagnosis, the hospital carries most of the signal.** This supports H3: part of the delay is process, not patients.
+- **Per patient (exact Shapley values):** each flag shows how much every factor moves the risk from the average.
+- **Example:** a 70+ Medicare emergency admission at Strong Memorial:
+  - The live model rates them **28%** (average 18%), in the **top 10%**. The hospital adds +3.3 points, home area & sex +1.9, age +1.8, Medicare +1.3, emergency arrival +1.3.
+  - With the diagnosis (spinal surgery, severity 3), the risk rises to 51%, the diagnosis alone adding +13.5 points.
+  - Real outcome: stayed 30 days vs a typical 11, then went to a nursing home.
+- **Fairness check by insurance (live model):**
+  - Medicaid patients have the most excess days (212 per 100), yet the model catches only **24% of their prolonged stays vs 46% for Medicare**. Blue Cross and private patients are caught at 8% and 12%.
+  - The cause: without a diagnosis, the model leans on age and insurance, and half of Medicaid patients are under 50.
+  - The with-diagnosis version narrows the gap (38.7% vs 45.3%).
+  - **This must be fixed before any rollout:** the nursing-home bed feed by insurance and the social factors target it, and the Day-90 gate checks it.
+
+### 3.8 Does it scale?
 - Retraining on 223,694 stays: **6.6 s** on one CPU.
 - Scoring a day (~275 patients): **18 ms**.
 - All of New York (15×): 96 s to retrain, 52 ms to score.
@@ -299,8 +342,17 @@ We skipped 2020–2022 (COVID) and did not use k-fold cross-validation: mixing y
 
 | Phase | Days | What happens | Exit check |
 |---|---|---|---|
-| Connect & retrain | 1–45 | Connect live Day-1 diagnosis, note flags and nursing-home beds; retrain; run **silently** | Data on time ≥ 99% of mornings; AUC ≥ 0.68 |
-| Live test | 46–90 | Worklist on intervention wards vs matched control wards | Measured days saved and bed reuse |
+| Connect & retrain | 1–45 | Add the Day-1 feeds **one at a time**, retrain, run **silently** (scores stored, not shown) | Data on time ≥ 99% of mornings; AUC ≥ 0.68 |
+| Live test | 46–90 | The best silent-run model goes live on intervention wards vs matched control wards | Measured days saved and bed reuse |
+
+**Closing the gap, feed by feed (silent run):**
+
+| Feed added | Gap it targets | Measured by |
+|---|---|---|
+| Emergency working diagnosis | Diagnosis signal | Catch rate vs the Day-1 model |
+| Nursing notes: lives alone, came from a nursing home | Need for post-hospital care (H2) | Catch rate, post-acute share of flags |
+| Open nursing-home beds by insurance | Placement delays | Medicaid catch rate |
+| Past admissions (patient ID) | Frequent returners | Catch rate |
 
 **People side:**
 - 1-hour training and a 1-page guide for each case manager.
@@ -311,11 +363,12 @@ We skipped 2020–2022 (COVID) and did not use k-fold cross-validation: mixing y
 
 | Check | Threshold |
 |---|---|
+| Silent-run AUC | ≥ 0.68 |
 | Flagged patients claimed by 08:00 | ≥ 75% |
 | Flags that really overstay | ≥ 42% (today 31.5–34.8%), which means ≈ 52% of prolonged stays caught |
 | Days saved per caught stay | ≥ 0.5 |
 | Freed beds reused | ≥ 40% |
-| No insurance group under-flagged | Checked monthly |
+| Medicaid catch rate | Close to Medicare's (today 24% vs 46%) |
 
 If the gate fails: improve (more data, retrain) or stop. Do not scale.
 
@@ -343,6 +396,7 @@ If the gate fails: improve (more data, retrain) or stop. Do not scale.
 
 *Assumes 1 day saved per caught stay; the pilot measures the real figure.*
 
+- **Share of the WP1 goal:** 60–66% of the KPI improvement; $8.2M–$9.6M of the $17.5M WP1 value (47–55%).
 - **Pilot hubs alone:** model lift of +$2.1M–$3.3M a year (base case).
 
 ---
@@ -355,7 +409,7 @@ If the gate fails: improve (more data, retrain) or stop. Do not scale.
 | Value depends on bed refill and real days saved (H4 unproven) | Measured against control wards before any rollout |
 | Alert fatigue (≈2 in 3 flags are false alarms) | 30% cap, reasons on screen, "Not relevant" button, cheap false alarms |
 | Day-1 diagnosis changes later (15–20%) | Re-score on Day 3 |
-| Medicaid patients caught less | Nursing-home bed feed by insurance; monthly fairness check |
+| Medicaid patients caught less (24% vs 46% for Medicare, live model) | Nursing-home bed feed by insurance and social factors; gate check; monthly fairness check |
 | Automation bias | Training: the list prioritises, the case manager decides |
 | The KPI ruler can't see when a patient was medically ready to leave | Use days saved vs control wards, not the KPI alone, to judge the pilot |
 
@@ -372,13 +426,15 @@ If the gate fails: improve (more data, retrain) or stop. Do not scale.
 | 79,700 days = 218 beds | Addressable gap per year | WP1 |
 | 28,240 flags/yr (≈77–82 a day) | Top 30% of KPI-eligible / of all arrivals | WP1 / WP3 |
 | $200 / $375 / $2,359 / $1,554 | Cost per flag / cash per saved day / capacity per refilled day / cost of a missed stay | WP1 / WP3 |
-| 0.601–0.641 | Test AUC, lower–upper bound | WP3 |
+| 0.601–0.641 | Test AUC, Day-1 model – with diagnosis | WP3 |
 | 38.8%–42.8% | Prolonged stays caught in the top 30% | WP3 |
 | 31.5%–34.8% | Flags that are right | WP3 |
 | 183.3–182.3 | KPI with the model (base case) | WP3 |
 | +$3.12M–$4.57M | Model lift over random flagging, per year | WP3 |
 | +$8.17M–$9.62M | Total programme value, base case | WP3 |
 | −$2.31M to +$25.95M | Full range across scenarios | WP3 |
-| ~$10k/yr | Cloud cost | WP2 |
+| 60–66% / 47–55% | Share of the WP1 KPI goal / of the WP1 value reached | WP1 / WP3 |
+| 24% vs 46% | Medicaid vs Medicare prolonged stays caught (live Day-1 model) | FINAL |
+| ~$100/month (~$1,200/yr) | Cloud cost (estimate) | FINAL §2.5 |
 
-**Code:** `WP1/download_sparcs.py` (data), `WP3/train_and_evaluate_wp3.py` (model and all metrics), `WP4/mockup_screens.py` (prototype). **Data:** NY SPARCS (Health Data NY), de-identified at source: full stays for 2017–2019 and 2023, yearly counts 2016–2021 for the trend.
+**Code:** `WP1/download_sparcs.py` (data), `WP3/train_and_evaluate_wp3.py` (model and all metrics), `FINAL/day1_model_explainability.py` (explanations and fairness for the live Day-1 model), `WP4/mockup_screens.py` (prototype). **Data:** NY SPARCS (Health Data NY), de-identified at source: full stays for 2017–2019 and 2023, yearly counts 2016–2021 for the trend.

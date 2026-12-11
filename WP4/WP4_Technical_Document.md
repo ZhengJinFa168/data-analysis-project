@@ -20,7 +20,7 @@ Every morning the WP3 model ranks the overnight adult admissions. At **07:00** t
 | 07:30 | Ward huddle: case manager raises flagged patients with the nurse in charge | Case manager, ward team | Ward |
 | 08:00 | Case manager **claims** the patient; the status is written back | Case manager | EHR → PostgreSQL → nightly sync |
 | Day 1–2 | Discharge planning starts: nursing-home/rehab referral, family meeting, home care, social work | Case manager, social worker | — |
-| Monthly | KPI and model report after discharges are coded | Director of Patient Flow | Dashboard on the analytics store (Redshift) |
+| Monthly | KPI and model report after discharges are coded | Director of Patient Flow | KPI dashboard (small cloud database) |
 
 **Design choices**
 - **One morning batch, not real-time alerts.** Case managers plan their day at the start of the shift; alerts every few minutes would cause alert fatigue and add no value to a Day-1 decision.
