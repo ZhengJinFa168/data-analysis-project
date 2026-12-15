@@ -1,0 +1,112 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;width:1500px;height:650px;overflow:hidden}
+body{font-family:-apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#1d2433;
+     -webkit-font-smoothing:antialiased;padding:8px 14px 20px}
+b{font-weight:650}
+.app{width:100%;height:100%;display:flex;border-radius:18px;overflow:hidden;background:#F6F5F1;
+     box-shadow:0 14px 34px rgba(22,37,61,.20),0 2px 6px rgba(22,37,61,.08);border:1px solid rgba(22,37,61,.10)}
+.side{width:66px;background:#16253D;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:8px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#F0A47E,#B8462B);color:#fff;
+      font-weight:800;display:grid;place-items:center;font-size:13px;letter-spacing:-.02em;margin-bottom:16px;
+      box-shadow:0 4px 12px rgba(184,70,43,.45)}
+.nav{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#7D8BA3;position:relative}
+.nav.on{background:rgba(255,255,255,.12);color:#fff}
+.nav.on:before{content:"";position:absolute;left:-13px;top:10px;width:3px;height:20px;border-radius:2px;background:#F0A47E}
+.nav svg{width:20px;height:20px}
+.dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#F0A47E;border:2px solid #16253D}
+.side .sp{flex:1}
+.me{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2D6A93,#5B8DB8);color:#fff;font-size:12px;
+    font-weight:700;display:grid;place-items:center;border:2px solid rgba(255,255,255,.25)}
+.main{flex:1;display:flex;flex-direction:column;padding:18px 24px 16px;min-width:0}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.crumb{font-size:12px;color:#8A93A1;margin-bottom:3px;font-weight:500}
+.top h1{font-size:21px;font-weight:700;letter-spacing:-.015em;color:#16253D}
+.top .sub{font-size:12.5px;color:#6B7482;margin-top:2px}
+.search{margin-left:auto;width:250px;height:36px;border-radius:10px;background:#fff;border:1px solid #E6E2D9;display:flex;
+        align-items:center;gap:8px;padding:0 11px;color:#9AA3B0;font-size:13px}
+.search svg{width:15px;height:15px}
+.kbd{margin-left:auto;font-size:10.5px;border:1px solid #E6E2D9;border-radius:5px;padding:1px 5px;color:#9AA3B0}
+.pillbtn{height:36px;border-radius:10px;background:#fff;border:1px solid #E6E2D9;display:flex;align-items:center;gap:7px;
+         padding:0 12px;font-size:12.5px;color:#3C4757;font-weight:550;white-space:nowrap}
+.live{width:8px;height:8px;border-radius:50%;background:#2BA36B;box-shadow:0 0 0 3px rgba(43,163,107,.18)}
+.card{background:#fff;border:1px solid #ECE8DF;border-radius:14px;box-shadow:0 1px 2px rgba(22,37,61,.04)}
+.h3{font-size:13.5px;font-weight:700;color:#16253D;letter-spacing:-.005em}
+.muted{color:#8A93A1}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:11px;font-size:11.5px;
+      font-weight:550;white-space:nowrap}
+.c-grey{background:#F1EFE9;color:#4A5466}.c-terra{background:#F9EBE6;color:#B8462B}.c-amber{background:#FBF2E3;color:#94580A}
+.c-blue{background:#E9F0F5;color:#2D6A93}.c-green{background:#E6F2EC;color:#1E6B45}
+.btn{height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;
+     font-weight:650;padding:0 14px;white-space:nowrap}
+.btn-p{background:#2D6A93;color:#fff;box-shadow:0 2px 6px rgba(45,106,147,.35)}
+.btn-g{background:#fff;color:#4A5466;border:1px solid #E1DDD3}
+.ai{background:linear-gradient(155deg,#16253D 0%,#22406A 62%,#2D6A93 100%);color:#E8EDF4;border-radius:14px;position:relative;overflow:hidden}
+.ai:after{content:"";position:absolute;right:-40px;top:-50px;width:160px;height:160px;border-radius:50%;
+          background:radial-gradient(circle,rgba(240,164,126,.35),rgba(240,164,126,0) 70%)}
+.ai .k{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#F0A47E;text-transform:uppercase}
+.ai b{color:#fff}
+
+      html,body{width:1500px;height:500px}</style></head><body><div class="app" style="flex-direction:column;background:#fff">
+      <div style="display:flex;align-items:center;gap:16px;padding:16px 24px;background:#16253D;color:#fff">
+        <div style="font-size:22px;font-weight:700">Discharge planning · new patients</div>
+        <div style="font-size:16.5px;color:#B9C3D1">Strong Memorial Hospital · Tue 15 Dec, 07:52</div>
+        <div style="margin-left:auto;font-size:16.5px;color:#fff;display:flex;gap:10px;align-items:center"><span class="live"></span>Nursing-home beds open nearby: <b>4</b></div>
+      </div>
+      <div style="display:grid;grid-template-columns:30px 250px 100px 360px 1fr 270px;gap:14px;padding:11px 24px;font-size:14.5px;font-weight:700;color:#7A8392;background:#FAF9F6"><div>#</div><div>Patient</div><div>Risk</div><div>Why flagged</div><div>Suggested action</div><div></div></div>
+      
+        <div style="display:grid;grid-template-columns:30px 250px 100px 360px 1fr 270px;align-items:center;gap:14px;height:76px;padding:0 24px;border-top:1px solid #F0EDE6">
+          <div style="font-size:17px;color:#9AA3B0;font-weight:600">1</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:42px;height:42px;border-radius:50%;background:#B8462B1A;color:#B8462B;font-size:15px;font-weight:750;display:grid;place-items:center">R.K.</div>
+            <div><div style="font-size:17.5px;font-weight:650;color:#16253D">R. K. <span style="color:#8A93A1;font-weight:500">· Bed 4W-03</span></div>
+            <div style="font-size:15px;color:#6B7482;margin-top:1px">70+ · Medicare</div></div></div>
+          <div><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27.0" cy="27.0" r="24.25" fill="none" stroke="#EEEBE4" stroke-width="5.5"/><circle cx="27.0" cy="27.0" r="24.25" fill="none" stroke="#B8462B" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="67.04 152.37" transform="rotate(-90 27.0 27.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">44%</text></svg></div>
+          <div style="display:flex;gap:8px"><span class="chip c-grey" style="font-size:15.5px;height:30px;border-radius:15px;padding:0 13px">Emergency arrival</span><span class="chip c-grey" style="font-size:15.5px;height:30px;border-radius:15px;padding:0 13px">Lives alone</span></div>
+          <div style="font-size:16.5px;color:#3C4757;font-weight:600">Nursing-home referral</div>
+          <div style="text-align:right;white-space:nowrap"><span class="chip c-green" style="height:36px;font-size:16px;padding:0 16px;border-radius:18px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#1E6B45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Claimed 07:41</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:30px 250px 100px 360px 1fr 270px;align-items:center;gap:14px;height:76px;padding:0 24px;border-top:1px solid #F0EDE6">
+          <div style="font-size:17px;color:#9AA3B0;font-weight:600">2</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:42px;height:42px;border-radius:50%;background:#94580A1A;color:#94580A;font-size:15px;font-weight:750;display:grid;place-items:center">M.S.</div>
+            <div><div style="font-size:17.5px;font-weight:650;color:#16253D">M. S. <span style="color:#8A93A1;font-weight:500">· Bed 4E-02</span></div>
+            <div style="font-size:15px;color:#6B7482;margin-top:1px">70+ · Medicare</div></div></div>
+          <div><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27.0" cy="27.0" r="24.25" fill="none" stroke="#EEEBE4" stroke-width="5.5"/><circle cx="27.0" cy="27.0" r="24.25" fill="none" stroke="#B8462B" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="59.42 152.37" transform="rotate(-90 27.0 27.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">39%</text></svg></div>
+          <div style="display:flex;gap:8px"><span class="chip c-grey" style="font-size:15.5px;height:30px;border-radius:15px;padding:0 13px">From nursing home</span><span class="chip c-grey" style="font-size:15.5px;height:30px;border-radius:15px;padding:0 13px">Age 70+</span></div>
+          <div style="font-size:16.5px;color:#3C4757;font-weight:600">Rehab bed request</div>
+          <div style="text-align:right;white-space:nowrap"><span class="chip c-green" style="height:36px;font-size:16px;padding:0 16px;border-radius:18px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#1E6B45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Claimed 07:48</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:30px 250px 100px 360px 1fr 270px;align-items:center;gap:14px;height:76px;padding:0 24px;border-top:1px solid #F0EDE6">
+          <div style="font-size:17px;color:#9AA3B0;font-weight:600">3</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:42px;height:42px;border-radius:50%;background:#2D6A931A;color:#2D6A93;font-size:15px;font-weight:750;display:grid;place-items:center">D.P.</div>
+            <div><div style="font-size:17.5px;font-weight:650;color:#16253D">D. P. <span style="color:#8A93A1;font-weight:500">· Bed 6W-14</span></div>
+            <div style="font-size:15px;color:#6B7482;margin-top:1px">70+ · Medicare</div></div></div>
+          <div><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27.0" cy="27.0" r="24.25" fill="none" stroke="#EEEBE4" stroke-width="5.5"/><circle cx="27.0" cy="27.0" r="24.25" fill="none" stroke="#B8462B" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="53.33 152.37" transform="rotate(-90 27.0 27.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">35%</text></svg></div>
+          <div style="display:flex;gap:8px"><span class="chip c-grey" style="font-size:15.5px;height:30px;border-radius:15px;padding:0 13px">Emergency arrival</span><span class="chip c-grey" style="font-size:15.5px;height:30px;border-radius:15px;padding:0 13px">Age 70+</span></div>
+          <div style="font-size:16.5px;color:#3C4757;font-weight:600">Nursing-home referral</div>
+          <div style="text-align:right;white-space:nowrap"><span class="btn btn-p" style="height:38px;font-size:16px;padding:0 20px">Claim</span><span class="btn btn-g" style="height:38px;font-size:16px;margin-left:8px">Not relevant</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:30px 250px 100px 360px 1fr 270px;align-items:center;gap:14px;height:76px;padding:0 24px;border-top:1px solid #F0EDE6">
+          <div style="font-size:17px;color:#9AA3B0;font-weight:600">4</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:42px;height:42px;border-radius:50%;background:#1E6B451A;color:#1E6B45;font-size:15px;font-weight:750;display:grid;place-items:center">L.T.</div>
+            <div><div style="font-size:17.5px;font-weight:650;color:#16253D">L. T. <span style="color:#8A93A1;font-weight:500">· Bed 5E-17</span></div>
+            <div style="font-size:15px;color:#6B7482;margin-top:1px">50–69 · Medicaid</div></div></div>
+          <div><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27.0" cy="27.0" r="24.25" fill="none" stroke="#EEEBE4" stroke-width="5.5"/><circle cx="27.0" cy="27.0" r="24.25" fill="none" stroke="#94580A" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="47.23 152.37" transform="rotate(-90 27.0 27.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">31%</text></svg></div>
+          <div style="display:flex;gap:8px"><span class="chip c-grey" style="font-size:15.5px;height:30px;border-radius:15px;padding:0 13px">Lives alone</span><span class="chip c-grey" style="font-size:15.5px;height:30px;border-radius:15px;padding:0 13px">Emergency arrival</span></div>
+          <div style="font-size:16.5px;color:#3C4757;font-weight:600">Family meeting</div>
+          <div style="text-align:right;white-space:nowrap"><span class="btn btn-p" style="height:38px;font-size:16px;padding:0 20px">Claim</span><span class="btn btn-g" style="height:38px;font-size:16px;margin-left:8px">Not relevant</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:30px 250px 100px 360px 1fr 270px;align-items:center;gap:14px;height:76px;padding:0 24px;border-top:1px solid #F0EDE6">
+          <div style="font-size:17px;color:#9AA3B0;font-weight:600">5</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:42px;height:42px;border-radius:50%;background:#6B5B951A;color:#6B5B95;font-size:15px;font-weight:750;display:grid;place-items:center">A.B.</div>
+            <div><div style="font-size:17.5px;font-weight:650;color:#16253D">A. B. <span style="color:#8A93A1;font-weight:500">· Bed 3W-08</span></div>
+            <div style="font-size:15px;color:#6B7482;margin-top:1px">50–69 · Blue Cross</div></div></div>
+          <div><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27.0" cy="27.0" r="24.25" fill="none" stroke="#EEEBE4" stroke-width="5.5"/><circle cx="27.0" cy="27.0" r="24.25" fill="none" stroke="#94580A" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="42.66 152.37" transform="rotate(-90 27.0 27.0)"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#16253D" font-family="-apple-system,Helvetica Neue">28%</text></svg></div>
+          <div style="display:flex;gap:8px"><span class="chip c-grey" style="font-size:15.5px;height:30px;border-radius:15px;padding:0 13px">Emergency arrival</span></div>
+          <div style="font-size:16.5px;color:#3C4757;font-weight:600">Home-care check</div>
+          <div style="text-align:right;white-space:nowrap"><span class="btn btn-p" style="height:38px;font-size:16px;padding:0 20px">Claim</span><span class="btn btn-g" style="height:38px;font-size:16px;margin-left:8px">Not relevant</span></div>
+        </div></div></body></html>
