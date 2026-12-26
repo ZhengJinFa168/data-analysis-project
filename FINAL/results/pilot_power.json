@@ -1,0 +1,39 @@
+{
+  "live_days": 45,
+  "sd_los_long_stays_cap60": 13.106817966351757,
+  "hub_admissions_per_day": 196.586301369863,
+  "day1_model": {
+    "caught_per_arm_45_days": 438.28767123287673,
+    "smallest_detectable_days": 2.4804840678592,
+    "live_days_needed_for_1.0_day": 276.8760544906496,
+    "live_days_needed_for_0.5_day": 1107.5042179625984
+  },
+  "with_diagnosis": {
+    "caught_per_arm_45_days": 486.1849315068493,
+    "smallest_detectable_days": 2.3551323712385828,
+    "live_days_needed_for_1.0_day": 249.5991818725141,
+    "live_days_needed_for_0.5_day": 998.3967274900564
+  },
+  "hub_prolonged_rate": {
+    "Highland Hospital": {
+      "2018_19": 0.19850475933561987,
+      "2023": 0.25078572749121836,
+      "one_list_flag_rate": 0.6592715843963765
+    },
+    "Rochester General Hospital": {
+      "2018_19": 0.18404034182770035,
+      "2023": 0.25574398249452956,
+      "one_list_flag_rate": 0.03674325309992706
+    },
+    "Strong Memorial Hospital": {
+      "2018_19": 0.2248871647581036,
+      "2023": 0.2535050537985002,
+      "one_list_flag_rate": 0.4468128464297359
+    },
+    "The Unity Hospital of Rochester": {
+      "2018_19": 0.22350166481687014,
+      "2023": 0.29936393805309736,
+      "one_list_flag_rate": 0.6350248893805309
+    }
+  }
+}

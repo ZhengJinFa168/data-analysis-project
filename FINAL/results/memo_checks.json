@@ -1,0 +1,628 @@
+{
+  "validation_2019": {
+    "auc": {
+      "day1_model": 0.6164702262176499,
+      "with_diagnosis": 0.6798214169172129,
+      "simple_rule": 0.5925487647347163
+    },
+    "day1_model": {
+      "one_list": {
+        "flagged": 32147,
+        "tp": 8122,
+        "recall": 0.4143877551020408,
+        "precision": 0.25265188042430087,
+        "excess_capture": 0.49225705454983343,
+        "hub_share_of_flags": 0.981615702864964,
+        "recall_by_payer": {
+          "Medicare": 0.5505716798592788,
+          "Medicaid": 0.2681836651767574,
+          "Blue Cross/Blue Shield": 0.10259505129752565,
+          "Private Health Insurance": 0.14664804469273743
+        },
+        "recall_by_race": {
+          "White": 0.4127249357326478,
+          "Black/African American": 0.43237082066869303
+        },
+        "net_Cash-Only (0% refill)": -3778460.7505542743,
+        "lift_Cash-Only (0% refill)": 731772.2587259565,
+        "net_Conservative (0.5d, 25%)": -2986829.159617279,
+        "lift_Conservative (0.5d, 25%)": 950296.3299584114,
+        "net_Base (1.0d, 50%)": 4689944.112085158,
+        "lift_Base (1.0d, 50%)": 3069413.0611076895,
+        "net_Optimistic (1.5d, 75%)": 16600919.815107312,
+        "lift_Optimistic (1.5d, 75%)": 6357350.193447834,
+        "kpi_after": 108.66578944912605
+      },
+      "per_hospital": {
+        "flagged": 32149,
+        "tp": 7380,
+        "recall": 0.376530612244898,
+        "precision": 0.22955612927307226,
+        "excess_capture": 0.39336089591779394,
+        "hub_share_of_flags": 0.7560110734392983,
+        "recall_by_payer": {
+          "Medicare": 0.5182697689293996,
+          "Medicaid": 0.16091019910605445,
+          "Blue Cross/Blue Shield": 0.08388654194327097,
+          "Private Health Insurance": 0.16061452513966482
+        },
+        "recall_by_race": {
+          "White": 0.3859254498714653,
+          "Black/African American": 0.34422492401215804
+        },
+        "net_Cash-Only (0% refill)": -4021042.100355891,
+        "lift_Cash-Only (0% refill)": 489471.5094786235,
+        "net_Conservative (0.5d, 25%)": -3301731.445207525,
+        "lift_Conservative (0.5d, 25%)": 635638.9894945896,
+        "net_Base (1.0d, 50%)": 3673716.3195257895,
+        "lift_Base (1.0d, 50%)": 2053084.448499733,
+        "net_Optimistic (1.5d, 75%)": 14496543.294199947,
+        "lift_Optimistic (1.5d, 75%)": 4252336.377015434,
+        "kpi_after": 109.3582313801245
+      },
+      "per_hospital_hubs_only": {
+        "flagged": 24305,
+        "tp": 6175,
+        "recall": 0.38021057816636905,
+        "precision": 0.25406295001028595,
+        "excess_capture": 0.39387508394895904,
+        "hub_share_of_flags": 1.0,
+        "recall_by_payer": {
+          "Medicare": 0.5420347394540943,
+          "Medicaid": 0.15088899567515618,
+          "Blue Cross/Blue Shield": 0.07979870596693027,
+          "Private Health Insurance": 0.11686143572621036
+        },
+        "recall_by_race": {
+          "White": 0.39219795276859837,
+          "Black/African American": 0.3468
+        },
+        "net_Cash-Only (0% refill)": -2845542.001314041,
+        "lift_Cash-Only (0% refill)": 425175.11392647633,
+        "net_Conservative (0.5d, 25%)": -2243679.766145863,
+        "lift_Conservative (0.5d, 25%)": 552142.2075461457,
+        "net_Base (1.0d, 50%)": 3592822.9367305897,
+        "lift_Base (1.0d, 50%)": 1783393.716258108,
+        "net_Optimistic (1.5d, 75%)": 12648508.10862936,
+        "lift_Optimistic (1.5d, 75%)": 3693754.526135888
+      }
+    },
+    "with_diagnosis": {
+      "one_list": {
+        "flagged": 32147,
+        "tp": 9585,
+        "recall": 0.48903061224489797,
+        "precision": 0.2981615702864964,
+        "excess_capture": 0.5938345442138643,
+        "hub_share_of_flags": 0.9447226801878869,
+        "recall_by_payer": {
+          "Medicare": 0.5488126649076517,
+          "Medicaid": 0.4441284030881755,
+          "Blue Cross/Blue Shield": 0.37296318648159327,
+          "Private Health Insurance": 0.41201117318435754
+        },
+        "recall_by_race": {
+          "White": 0.48573264781491005,
+          "Black/African American": 0.506079027355623
+        },
+        "net_Cash-Only (0% refill)": -3300952.2400963707,
+        "lift_Cash-Only (0% refill)": 1209280.7691838602,
+        "net_Conservative (0.5d, 25%)": -2366725.59651953,
+        "lift_Conservative (0.5d, 25%)": 1570399.8930561608,
+        "net_Base (1.0d, 50%)": 6692849.854018252,
+        "lift_Base (1.0d, 50%)": 5072318.803040784,
+        "net_Optimistic (1.5d, 75%)": 20749326.351613346,
+        "lift_Optimistic (1.5d, 75%)": 10505756.729953868,
+        "kpi_after": 107.30050300027064
+      },
+      "per_hospital": {
+        "flagged": 32149,
+        "tp": 9024,
+        "recall": 0.46040816326530615,
+        "precision": 0.28069302311113875,
+        "excess_capture": 0.5311925500742585,
+        "hub_share_of_flags": 0.7560110734392983,
+        "recall_by_payer": {
+          "Medicare": 0.5203486047813225,
+          "Medicaid": 0.4022754977651361,
+          "Blue Cross/Blue Shield": 0.33373566686783346,
+          "Private Health Insurance": 0.39106145251396646
+        },
+        "recall_by_race": {
+          "White": 0.46574550128534703,
+          "Black/African American": 0.44376899696048633
+        },
+        "net_Cash-Only (0% refill)": -3484457.007264439,
+        "lift_Cash-Only (0% refill)": 1026056.6025700755,
+        "net_Conservative (0.5d, 25%)": -2604909.669587088,
+        "lift_Conservative (0.5d, 25%)": 1332460.7651150269,
+        "net_Base (1.0d, 50%)": 5924418.328916088,
+        "lift_Base (1.0d, 50%)": 4303786.457890031,
+        "net_Optimistic (1.5d, 75%)": 19158183.995509528,
+        "lift_Optimistic (1.5d, 75%)": 8913977.078325015,
+        "kpi_after": 107.82403389419264
+      },
+      "per_hospital_hubs_only": {
+        "flagged": 24305,
+        "tp": 7542,
+        "recall": 0.46438027215072963,
+        "precision": 0.3103065212919152,
+        "excess_capture": 0.5418401611820013,
+        "hub_share_of_flags": 1.0,
+        "recall_by_payer": {
+          "Medicare": 0.5307196029776675,
+          "Medicaid": 0.4161460836136473,
+          "Blue Cross/Blue Shield": 0.33069734004313445,
+          "Private Health Insurance": 0.39565943238731216
+        },
+        "recall_by_race": {
+          "White": 0.47134682034335457,
+          "Black/African American": 0.444
+        },
+        "net_Cash-Only (0% refill)": -2399366.926949069,
+        "lift_Cash-Only (0% refill)": 871350.1882914486,
+        "net_Conservative (0.5d, 25%)": -1664266.5257120808,
+        "lift_Conservative (0.5d, 25%)": 1131555.447979928,
+        "net_Base (1.0d, 50%)": 5464300.824100746,
+        "lift_Base (1.0d, 50%)": 3654871.603628264,
+        "net_Optimistic (1.5d, 75%)": 16524702.049438484,
+        "lift_Optimistic (1.5d, 75%)": 7569948.466945011
+      }
+    },
+    "simple_rule": {
+      "one_list": {
+        "flagged": 32147,
+        "tp": 7594,
+        "recall": 0.3874489795918367,
+        "precision": 0.23622733069959873,
+        "excess_capture": 0.4330670734154859,
+        "hub_share_of_flags": 1.0,
+        "recall_by_payer": {
+          "Medicare": 0.5636843367714081,
+          "Medicaid": 0.22104835432750913,
+          "Blue Cross/Blue Shield": 0.0,
+          "Private Health Insurance": 0.0
+        },
+        "recall_by_race": {
+          "White": 0.3840616966580977,
+          "Black/African American": 0.4004559270516717
+        },
+        "net_Cash-Only (0% refill)": -3950794.6490653977,
+        "lift_Cash-Only (0% refill)": 559438.3602148332,
+        "net_Conservative (0.5d, 25%)": -3210625.9342690986,
+        "lift_Conservative (0.5d, 25%)": 726499.555306592,
+        "net_Base (1.0d, 50%)": 3967090.9119890034,
+        "lift_Base (1.0d, 50%)": 2346559.861011535,
+        "net_Optimistic (1.5d, 75%)": 15103750.538774308,
+        "lift_Optimistic (1.5d, 75%)": 4860180.91711483,
+        "kpi_after": 109.15852440811146
+      },
+      "per_hospital": {
+        "flagged": 32149,
+        "tp": 7087,
+        "recall": 0.3615816326530612,
+        "precision": 0.22044231546859933,
+        "excess_capture": 0.3707140850158552,
+        "hub_share_of_flags": 0.7560110734392983,
+        "recall_by_payer": {
+          "Medicare": 0.5363396497961141,
+          "Medicaid": 0.0650142218610321,
+          "Blue Cross/Blue Shield": 0.0024140012070006035,
+          "Private Health Insurance": 0.004189944134078212
+        },
+        "recall_by_race": {
+          "White": 0.38123393316195375,
+          "Black/African American": 0.29103343465045595
+        },
+        "net_Cash-Only (0% refill)": -4116674.358431192,
+        "lift_Cash-Only (0% refill)": 393839.25140332244,
+        "net_Conservative (0.5d, 25%)": -3425921.700838175,
+        "lift_Conservative (0.5d, 25%)": 511448.73386393953,
+        "net_Base (1.0d, 50%)": 3272587.5550784934,
+        "lift_Base (1.0d, 50%)": 1651955.6840524368,
+        "net_Optimistic (1.5d, 75%)": 13665727.767750002,
+        "lift_Optimistic (1.5d, 75%)": 3421520.8505654894,
+        "kpi_after": 109.63166195395542
+      },
+      "per_hospital_hubs_only": {
+        "flagged": 24305,
+        "tp": 5953,
+        "recall": 0.36654146912135954,
+        "precision": 0.24492902694918742,
+        "excess_capture": 0.3760644728005373,
+        "hub_share_of_flags": 1.0,
+        "recall_by_payer": {
+          "Medicare": 0.5538461538461539,
+          "Medicaid": 0.07400288322921672,
+          "Blue Cross/Blue Shield": 0.002875629043853343,
+          "Private Health Insurance": 0.005008347245409015
+        },
+        "recall_by_race": {
+          "White": 0.3901829612315628,
+          "Black/African American": 0.2964
+        },
+        "net_Cash-Only (0% refill)": -2918000.5722789457,
+        "lift_Cash-Only (0% refill)": 352716.54296157183,
+        "net_Conservative (0.5d, 25%)": -2337776.137306287,
+        "lift_Conservative (0.5d, 25%)": 458045.8363857218,
+        "net_Base (1.0d, 50%)": 3288896.023053798,
+        "lift_Base (1.0d, 50%)": 1479466.802581316,
+        "net_Optimistic (1.5d, 75%)": 12019016.481080256,
+        "lift_Optimistic (1.5d, 75%)": 3064262.8985867836
+      }
+    }
+  },
+  "test_2023": {
+    "auc": {
+      "day1_model": 0.6013434852488341,
+      "with_diagnosis": 0.6413796431898673,
+      "simple_rule": 0.5993466293902551
+    },
+    "day1_model": {
+      "one_list": {
+        "flagged": 28240,
+        "tp": 8892,
+        "recall": 0.3875523012552301,
+        "precision": 0.3148725212464589,
+        "excess_capture": 0.445927477129946,
+        "hub_share_of_flags": 0.9945467422096317,
+        "recall_by_payer": {
+          "Medicare": 0.46150450848098873,
+          "Medicaid": 0.24245939675174014,
+          "Blue Cross/Blue Shield": 0.08338296605122096,
+          "Private Health Insurance": 0.12307692307692308
+        },
+        "recall_by_race": {
+          "White": 0.38329266216446284,
+          "Black/African American": 0.42324497524031457
+        },
+        "net_Cash-Only (0% refill)": -2313409.9857214894,
+        "lift_Cash-Only (0% refill)": 753283.7727981247,
+        "net_Conservative (0.5d, 25%)": -1359021.0189486118,
+        "lift_Conservative (0.5d, 25%)": 968880.2085006195,
+        "net_Base (1.0d, 50%)": 8173325.90992704,
+        "lift_Base (1.0d, 50%)": 3122237.0612043515,
+        "net_Optimistic (1.5d, 75%)": 22949040.786626957,
+        "lift_Optimistic (1.5d, 75%)": 6460070.558111202,
+        "kpi_after": 183.32554285471466
+      },
+      "per_hospital": {
+        "flagged": 28241,
+        "tp": 8451,
+        "recall": 0.368331589958159,
+        "precision": 0.2992457774158139,
+        "excess_capture": 0.3831588228810757,
+        "hub_share_of_flags": 0.762225133670904,
+        "recall_by_payer": {
+          "Medicare": 0.46907118986064694,
+          "Medicaid": 0.1345707656612529,
+          "Blue Cross/Blue Shield": 0.08636092912447886,
+          "Private Health Insurance": 0.1258741258741259
+        },
+        "recall_by_race": {
+          "White": 0.37563134895862893,
+          "Black/African American": 0.35420914651907953
+        },
+        "net_Cash-Only (0% refill)": -2478989.449992387,
+        "lift_Cash-Only (0% refill)": 587812.902498846,
+        "net_Conservative (0.5d, 25%)": -1571933.5392639134,
+        "lift_Conservative (0.5d, 25%)": 756050.1209483296,
+        "net_Base (1.0d, 50%)": 7487655.292936733,
+        "lift_Base (1.0d, 50%)": 2436387.5812944723,
+        "net_Optimistic (1.5d, 75%)": 21530566.496601935,
+        "lift_Optimistic (1.5d, 75%)": 5041012.381038427,
+        "kpi_after": 183.79403390982876
+      },
+      "per_hospital_hubs_only": {
+        "flagged": 21526,
+        "tp": 7110,
+        "recall": 0.37672865999046257,
+        "precision": 0.3302982439840193,
+        "excess_capture": 0.39016035255341996,
+        "hub_share_of_flags": 1.0,
+        "recall_by_payer": {
+          "Medicare": 0.49141027643292207,
+          "Medicaid": 0.12122218532049153,
+          "Blue Cross/Blue Shield": 0.08044382801664356,
+          "Private Health Insurance": 0.1018363939899833
+        },
+        "recall_by_race": {
+          "White": 0.38744667004121774,
+          "Black/African American": 0.3588090853284224
+        },
+        "net_Cash-Only (0% refill)": -1638878.025020219,
+        "lift_Cash-Only (0% refill)": 543071.8865152425,
+        "net_Conservative (0.5d, 25%)": -875753.2438961575,
+        "lift_Conservative (0.5d, 25%)": 698503.8330020194,
+        "net_Base (1.0d, 50%)": 6746265.049435589,
+        "lift_Base (1.0d, 50%)": 2250943.4454928357,
+        "net_Optimistic (1.5d, 75%)": 18560854.879995238,
+        "lift_Optimistic (1.5d, 75%)": 4657318.837472448
+      }
+    },
+    "with_diagnosis": {
+      "one_list": {
+        "flagged": 28240,
+        "tp": 9824,
+        "recall": 0.4281729428172943,
+        "precision": 0.34787535410764875,
+        "excess_capture": 0.532315661853852,
+        "hub_share_of_flags": 0.9528328611898017,
+        "recall_by_payer": {
+          "Medicare": 0.4525506021817265,
+          "Medicaid": 0.38689095127610207,
+          "Blue Cross/Blue Shield": 0.30434782608695654,
+          "Private Health Insurance": 0.35664335664335667
+        },
+        "recall_by_race": {
+          "White": 0.4166051869927927,
+          "Black/African American": 0.4724730556364696
+        },
+        "net_Cash-Only (0% refill)": -1963900.5510265306,
+        "lift_Cash-Only (0% refill)": 1102793.2074930836,
+        "net_Conservative (0.5d, 25%)": -909478.9125226233,
+        "lift_Conservative (0.5d, 25%)": 1418422.314926608,
+        "net_Base (1.0d, 50%)": 9621984.90093604,
+        "lift_Base (1.0d, 50%)": 4570896.05221335,
+        "net_Optimistic (1.5d, 75%)": 25946391.44037598,
+        "lift_Optimistic (1.5d, 75%)": 9457421.211860225,
+        "kpi_after": 182.33544384481365
+      },
+      "per_hospital": {
+        "flagged": 28241,
+        "tp": 9449,
+        "recall": 0.41182880055788007,
+        "precision": 0.33458446938847775,
+        "excess_capture": 0.4883886255924171,
+        "hub_share_of_flags": 0.762225133670904,
+        "recall_by_payer": {
+          "Medicare": 0.4403178006179456,
+          "Medicaid": 0.35962877030162416,
+          "Blue Cross/Blue Shield": 0.2882668254913639,
+          "Private Health Insurance": 0.35524475524475524
+        },
+        "recall_by_race": {
+          "White": 0.4103626354917428,
+          "Black/African American": 0.42149723274104284
+        },
+        "net_Cash-Only (0% refill)": -2104729.347175253,
+        "lift_Cash-Only (0% refill)": 962073.00531598,
+        "net_Conservative (0.5d, 25%)": -1090556.9059880152,
+        "lift_Conservative (0.5d, 25%)": 1237426.7542242277,
+        "net_Base (1.0d, 50%)": 9038901.72322319,
+        "lift_Base (1.0d, 50%)": 3987634.01158093,
+        "net_Optimistic (1.5d, 75%)": 24740175.887633614,
+        "lift_Optimistic (1.5d, 75%)": 8250621.772070106,
+        "kpi_after": 182.73382059235968
+      },
+      "per_hospital_hubs_only": {
+        "flagged": 21526,
+        "tp": 7887,
+        "recall": 0.4178985852805595,
+        "precision": 0.36639412803121807,
+        "excess_capture": 0.5039316619141083,
+        "hub_share_of_flags": 1.0,
+        "recall_by_payer": {
+          "Medicare": 0.44783695142901764,
+          "Medicaid": 0.3663234805712388,
+          "Blue Cross/Blue Shield": 0.29056865464632453,
+          "Private Health Insurance": 0.3589315525876461
+        },
+        "recall_by_race": {
+          "White": 0.41702219972521515,
+          "Black/African American": 0.4263351749539595
+        },
+        "net_Cash-Only (0% refill)": -1347495.159400066,
+        "lift_Cash-Only (0% refill)": 834454.7521353955,
+        "net_Conservative (0.5d, 25%)": -500974.0414358638,
+        "lift_Conservative (0.5d, 25%)": 1073283.035462313,
+        "net_Base (1.0d, 50%)": 7953998.993656609,
+        "lift_Base (1.0d, 50%)": 3458677.3897138555,
+        "net_Optimistic (1.5d, 75%)": 21059719.10527742,
+        "lift_Optimistic (1.5d, 75%)": 7156183.062754629
+      }
+    },
+    "simple_rule": {
+      "one_list": {
+        "flagged": 28240,
+        "tp": 8985,
+        "recall": 0.39160564853556484,
+        "precision": 0.3181657223796034,
+        "excess_capture": 0.41088945222087514,
+        "hub_share_of_flags": 1.0,
+        "recall_by_payer": {
+          "Medicare": 0.5398827164386153,
+          "Medicaid": 0.12267981438515081,
+          "Blue Cross/Blue Shield": 0.0,
+          "Private Health Insurance": 0.0
+        },
+        "recall_by_race": {
+          "White": 0.4009420577719766,
+          "Black/African American": 0.3626565685988931
+        },
+        "net_Cash-Only (0% refill)": -2278534.044276606,
+        "lift_Cash-Only (0% refill)": 788159.7142430083,
+        "net_Conservative (0.5d, 25%)": -1314163.2765691942,
+        "lift_Conservative (0.5d, 25%)": 1013737.9508800372,
+        "net_Base (1.0d, 50%)": 8317880.937999828,
+        "lift_Base (1.0d, 50%)": 3266792.089277139,
+        "net_Optimistic (1.5d, 75%)": 23248132.643707063,
+        "lift_Optimistic (1.5d, 75%)": 6759162.415191308,
+        "kpi_after": 183.22674542132324
+      },
+      "per_hospital": {
+        "flagged": 28241,
+        "tp": 8262,
+        "recall": 0.3600941422594142,
+        "precision": 0.2925533798378244,
+        "excess_capture": 0.3543315331202469,
+        "hub_share_of_flags": 0.762225133670904,
+        "recall_by_payer": {
+          "Medicare": 0.5089223784601803,
+          "Medicaid": 0.055394431554524365,
+          "Blue Cross/Blue Shield": 0.0,
+          "Private Health Insurance": 0.0
+        },
+        "recall_by_race": {
+          "White": 0.386130185574031,
+          "Black/African American": 0.27352170113603264
+        },
+        "net_Cash-Only (0% refill)": -2549866.3632513434,
+        "lift_Cash-Only (0% refill)": 516935.98923988966,
+        "net_Conservative (0.5d, 25%)": -1663096.0479704714,
+        "lift_Conservative (0.5d, 25%)": 664887.6122417715,
+        "net_Base (1.0d, 50%)": 7193882.171369458,
+        "lift_Base (1.0d, 50%)": 2142614.459727197,
+        "net_Optimistic (1.5d, 75%)": 20922734.658019785,
+        "lift_Optimistic (1.5d, 75%)": 4433180.542456277,
+        "kpi_after": 183.99481579059193
+      },
+      "per_hospital_hubs_only": {
+        "flagged": 21526,
+        "tp": 6854,
+        "recall": 0.36316430880093253,
+        "precision": 0.3184056489826257,
+        "excess_capture": 0.3585033761680801,
+        "hub_share_of_flags": 1.0,
+        "recall_by_payer": {
+          "Medicare": 0.520615336560987,
+          "Medicaid": 0.06210561275323813,
+          "Blue Cross/Blue Shield": 0.0,
+          "Private Health Insurance": 0.0
+        },
+        "recall_by_race": {
+          "White": 0.3939547328078675,
+          "Black/African American": 0.2783916513198281
+        },
+        "net_Cash-Only (0% refill)": -1734880.6165244137,
+        "lift_Cash-Only (0% refill)": 447069.29501104774,
+        "net_Conservative (0.5d, 25%)": -999232.6207685317,
+        "lift_Conservative (0.5d, 25%)": 575024.4561296452,
+        "net_Base (1.0d, 50%)": 6348350.133450286,
+        "lift_Base (1.0d, 50%)": 1853028.5295075327,
+        "net_Optimistic (1.5d, 75%)": 17737548.26265645,
+        "lift_Optimistic (1.5d, 75%)": 3834012.2201336604
+      }
+    },
+    "by_hospital": {
+      "000116": {
+        "stays": 5034,
+        "prolonged_rate": 0.18931267381803735,
+        "day1_one_list_flag_rate": 0.0017878426698450535
+      },
+      "000118": {
+        "stays": 2,
+        "prolonged_rate": 1.0,
+        "day1_one_list_flag_rate": 1.0
+      },
+      "000393": {
+        "stays": 1472,
+        "prolonged_rate": 0.17391304347826086,
+        "day1_one_list_flag_rate": 0.03940217391304348
+      },
+      "000409": {
+        "stays": 10818,
+        "prolonged_rate": 0.25078572749121836,
+        "day1_one_list_flag_rate": 0.6592715843963765
+      },
+      "000411": {
+        "stays": 21936,
+        "prolonged_rate": 0.25574398249452956,
+        "day1_one_list_flag_rate": 0.03674325309992706
+      },
+      "000412": {
+        "stays": 60,
+        "prolonged_rate": 0.2833333333333333,
+        "day1_one_list_flag_rate": 0.6166666666666667
+      },
+      "000413": {
+        "stays": 24536,
+        "prolonged_rate": 0.2535050537985002,
+        "day1_one_list_flag_rate": 0.4468128464297359
+      },
+      "000471": {
+        "stays": 14464,
+        "prolonged_rate": 0.29936393805309736,
+        "day1_one_list_flag_rate": 0.6350248893805309
+      },
+      "000671": {
+        "stays": 2253,
+        "prolonged_rate": 0.1873058144695961,
+        "day1_one_list_flag_rate": 0.001775410563692854
+      },
+      "000676": {
+        "stays": 1482,
+        "prolonged_rate": 0.21322537112010798,
+        "day1_one_list_flag_rate": 0.006747638326585695
+      },
+      "000678": {
+        "stays": 3830,
+        "prolonged_rate": 0.18198433420365534,
+        "day1_one_list_flag_rate": 0.008877284595300261
+      },
+      "000858": {
+        "stays": 237,
+        "prolonged_rate": 0.18143459915611815,
+        "day1_one_list_flag_rate": 0.0
+      },
+      "000866": {
+        "stays": 3140,
+        "prolonged_rate": 0.14394904458598726,
+        "day1_one_list_flag_rate": 0.0
+      },
+      "000870": {
+        "stays": 792,
+        "prolonged_rate": 0.13762626262626262,
+        "day1_one_list_flag_rate": 0.0
+      },
+      "000873": {
+        "stays": 174,
+        "prolonged_rate": 0.11494252873563218,
+        "day1_one_list_flag_rate": 0.0
+      },
+      "001028": {
+        "stays": 3629,
+        "prolonged_rate": 0.20033066960595206,
+        "day1_one_list_flag_rate": 0.0
+      },
+      "001158": {
+        "stays": 273,
+        "prolonged_rate": 0.2087912087912088,
+        "day1_one_list_flag_rate": 0.0
+      }
+    }
+  },
+  "rule_ties_2023": {
+    "distinct_scores": 42,
+    "recall_range": [
+      0.38851115760111576,
+      0.3933490237099024
+    ],
+    "excess_capture_range": [
+      0.40260112421470295,
+      0.4196517138763364
+    ]
+  },
+  "model_minus_rule_95ci_2023": {
+    "one_list": {
+      "recall": [
+        -0.010816974253424518,
+        0.0032884337508254187
+      ],
+      "excess_capture": [
+        0.019103316489964713,
+        0.05183108440651138
+      ]
+    },
+    "per_hospital": {
+      "recall": [
+        0.001740742163741144,
+        0.01503838852056047
+      ],
+      "excess_capture": [
+        0.015368543394556745,
+        0.04275805717988579
+      ]
+    }
+  }
+}
